@@ -243,7 +243,7 @@ function displayLine() {
 
     switch(true) {
         case i === 2:
-            bootScreen.innerHTML += `eDEX-UI Kernel version ${electron.remote.app.getVersion()} boot at ${Date().toString()}; root:xnu-1699.22.73~1/RELEASE_X86_64`;
+            bootScreen.innerHTML += `LEGION-UI Kernel version ${electron.remote.app.getVersion()} boot at ${Date().toString()}; root:xnu-1699.22.73~1/RELEASE_X86_64`;
         case i === 4:
             setTimeout(displayLine, 500);
             break;
@@ -288,7 +288,7 @@ async function displayTitleScreen() {
 
     document.body.setAttribute("class", "");
     bootScreen.setAttribute("class", "center");
-    bootScreen.innerHTML = "<h1>eDEX-UI</h1>";
+    bootScreen.innerHTML = "<h1>LEGION-UI</h1>";
     let title = document.querySelector("section > h1");
 
     await _delay(200);
@@ -345,13 +345,18 @@ async function initUI() {
     document.body.innerHTML += `<section class="mod_column" id="mod_column_left">
         <h3 class="title"><p>PANEL</p><p>SYSTEM</p></h3>
     </section>
-    <section id="main_shell" style="height:0%;width:0%;opacity:0;margin-bottom:30vh;" augmented-ui="bl-clip tr-clip exe">
-        <h3 class="title" style="opacity:0;"><p>TERMINAL</p><p>MAIN SHELL</p></h3>
-        <h1 id="main_shell_greeting"></h1>
-    </section>
     <section class="mod_column" id="mod_column_right">
         <h3 class="title"><p>PANEL</p><p>NETWORK</p></h3>
-    </section>`;
+    </section>
+    <div id="ui_center">
+        <section id="mod_map" augmented-ui="bl-clip tr-clip exe"></section>
+        <div id="ui_center_bottom">
+            <section id="main_shell" style="height:0%;width:0%;opacity:0;margin-bottom:30vh;" augmented-ui="bl-clip tr-clip exe">
+                <h3 class="title" style="opacity:0;"><p>TERMINAL</p><p>MAIN SHELL</p></h3>
+                <h1 id="main_shell_greeting"></h1>
+            </section>
+        </div>
+    </div>`;
 
     await _delay(10);
 
@@ -366,9 +371,10 @@ async function initUI() {
     await _delay(700);
 
     document.getElementById("main_shell").setAttribute("style", "opacity: 0;");
-    document.body.innerHTML += `
+    document.getElementById("ui_center_bottom").innerHTML += `
     <section id="filesystem" style="width: 0px;" class="${window.settings.hideDotfiles ? "hideDotfiles" : ""} ${window.settings.fsListView ? "list-view" : ""}">
-    </section>
+    </section>`;
+    document.body.innerHTML += `
     <section id="keyboard" style="opacity:0;">
     </section>`;
     window.keyboard = new Keyboard({
@@ -418,17 +424,19 @@ async function initUI() {
     // Initialize modules
     window.mods = {};
 
+    // Center: 3D world map
+    window.mods.globe = new LocationGlobe("mod_map");
+
     // Left column
     window.mods.clock = new Clock("mod_column_left");
     window.mods.sysinfo = new Sysinfo("mod_column_left");
-    window.mods.hardwareInspector = new HardwareInspector("mod_column_left");
     window.mods.cpuinfo = new Cpuinfo("mod_column_left");
     window.mods.ramwatcher = new RAMwatcher("mod_column_left");
-    window.mods.toplist = new Toplist("mod_column_left");
 
     // Right column
+    window.mods.hardwareInspector = new HardwareInspector("mod_column_right");
     window.mods.netstat = new Netstat("mod_column_right");
-    window.mods.globe = new LocationGlobe("mod_column_right");
+    window.mods.toplist = new Toplist("mod_column_right");
     window.mods.conninfo = new Conninfo("mod_column_right");
 
     // Fade-in animations
@@ -487,7 +495,7 @@ async function initUI() {
     window.onmouseup = e => {
         if (window.keyboard.linkedToTerm) window.term[window.currentTerm].term.focus();
     };
-    window.term[0].term.writeln("\033[1m"+`Welcome to eDEX-UI v${electron.remote.app.getVersion()} - Electron v${process.versions.electron}`+"\033[0m");
+    window.term[0].term.writeln("\033[1m"+`Welcome to LEGION-UI v${electron.remote.app.getVersion()} - Electron v${process.versions.electron}`+"\033[0m");
 
     await _delay(100);
 
@@ -507,6 +515,16 @@ async function initUI() {
     await _delay(200);
 
     window.updateCheck = new UpdateChecker();
+
+    // LEGION-UI defense station: header, views, radar, armor and PowerShell bridge.
+    try {
+        window.legion = new LegionCore();
+    } catch (e) {
+        console.error("LEGION-UI failed to start:", e);
+        if (window.modals && typeof window.modals.error === "function") {
+            window.modals.error({ title: "LEGION-UI", message: "Не удалось запустить станцию: " + e.message });
+        }
+    }
 }
 
 window.themeChanger = theme => {
@@ -583,6 +601,15 @@ window.focusShellTab = number => {
             }
         });
     }
+};
+
+// Focus the world map search field (called by shortcuts and the HUD)
+window.focusMapSearch = () => {
+    if (window.mods && window.mods.globe && typeof window.mods.globe.focusSearch === "function") {
+        window.mods.globe.focusSearch();
+        return true;
+    }
+    return false;
 };
 
 // Settings editor
@@ -780,6 +807,11 @@ window.openSettings = async () => {
                         </select></td>
                     </tr>
                     <tr>
+                        <td>cesiumIonToken</td>
+                        <td>Необязательный токен Cesium ion для детализированных 3D-зданий OSM (бесплатный аккаунт)</td>
+                        <td><input type="text" id="settingsEditor-cesiumIonToken" value="${window.settings.cesiumIonToken || ''}"></td>
+                    </tr>
+                    <tr>
                         <td>experimentalGlobeFeatures</td>
                         <td>Toggle experimental features for the network globe</td>
                         <td><select id="settingsEditor-experimentalGlobeFeatures">
@@ -802,7 +834,7 @@ window.openSettings = async () => {
             {label: "Open in External Editor", action:`electron.shell.openPath('${settingsFile}');electronWin.minimize();`},
             {label: "Save to Disk", action: "window.writeSettingsFile()"},
             {label: "Reload UI", action: "window.location.reload(true);"},
-            {label: "Restart eDEX", action: "electron.remote.app.relaunch();electron.remote.app.quit();"}
+            {label: "Перезапустить LEGION-UI", action: "electron.remote.app.relaunch();electron.remote.app.quit();"}
         ]
     }, () => {
         // Link the keyboard back to the terminal
@@ -845,6 +877,7 @@ window.writeSettingsFile = () => {
         excludeThreadsFromToplist: (document.getElementById("settingsEditor-excludeThreadsFromToplist").value === "true"),
         hideDotfiles: (document.getElementById("settingsEditor-hideDotfiles").value === "true"),
         fsListView: (document.getElementById("settingsEditor-fsListView").value === "true"),
+        cesiumIonToken: document.getElementById("settingsEditor-cesiumIonToken").value.trim(),
         experimentalGlobeFeatures: (document.getElementById("settingsEditor-experimentalGlobeFeatures").value === "true"),
         experimentalFeatures: (document.getElementById("settingsEditor-experimentalFeatures").value === "true")
     };
@@ -884,6 +917,7 @@ window.openShortcutsHelp = () => {
         "FUZZY_SEARCH": "Search for entries in the current working directory.",
         "FS_LIST_VIEW": "Toggle between list and grid view in the file browser.",
         "FS_DOTFILES": "Toggle hidden files and directories in the file browser.",
+        "MAP_SEARCH": "Фокус на поле поиска карты мира (город, адрес или координаты).",
         "KB_PASSMODE": "Toggle the on-screen keyboard's \"Password Mode\", which allows you to safely<br>type sensitive information even if your screen might be recorded (disable visual input feedback).",
         "DEV_DEBUG": "Open Chromium Dev Tools, for debugging purposes.",
         "DEV_RELOAD": "Trigger front-end hot reload."
@@ -899,6 +933,15 @@ window.openShortcutsHelp = () => {
                         <td>${shortcutsDefinition[action]}</td>
                     </tr>`;
     });
+
+    // Make sure the map search shortcut is documented even for older shortcut files
+    if (!window.shortcuts.some(cut => cut.type === "app" && cut.action === "MAP_SEARCH")) {
+        appList += `<tr>
+                        <td>YES</td>
+                        <td><input disabled type="text" maxlength=25 value="Ctrl+Shift+M"></td>
+                        <td>${shortcutsDefinition["MAP_SEARCH"]}</td>
+                    </tr>`;
+    }
 
     let customList = "";
     window.shortcuts.filter(e => e.type === "shell").forEach(cut => {
@@ -1022,6 +1065,9 @@ window.useAppShortcut = action => {
         case "FUZZY_SEARCH":
             window.activeFuzzyFinder = new FuzzyFinder();
             return true;
+        case "MAP_SEARCH":
+            window.focusMapSearch();
+            return true;
         case "FS_LIST_VIEW":
             window.fsDisp.toggleListview();
             return true;
@@ -1086,6 +1132,13 @@ window.addEventListener("blur", () => {
 
 // Prevent showing menu, exiting fullscreen or app with keyboard shortcuts
 document.addEventListener("keydown", e => {
+    let target = e.target;
+    // xterm.js uses a hidden textarea for the terminal: keep the original
+    // behaviour there, only relax the guard for real form fields (map search,
+    // settings editor, fuzzy finder...).
+    let typing = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
+    if (target && target.classList && target.classList.contains("xterm-helper-textarea")) typing = false;
+
     if (e.key === "Alt") {
         e.preventDefault();
     }
@@ -1095,11 +1148,15 @@ document.addEventListener("keydown", e => {
     if (e.key === "F11" && !settings.allowWindowed) {
         e.preventDefault();
     }
-    if (e.code === "KeyD" && e.ctrlKey) {
-        e.preventDefault();
-    }
-    if (e.code === "KeyA" && e.ctrlKey) {
-        e.preventDefault();
+    // Do not hijack text selection/edit shortcuts while typing in a form field
+    // (map search, settings editor, fuzzy finder...)
+    if (!typing) {
+        if (e.code === "KeyD" && e.ctrlKey) {
+            e.preventDefault();
+        }
+        if (e.code === "KeyA" && e.ctrlKey) {
+            e.preventDefault();
+        }
     }
 });
 

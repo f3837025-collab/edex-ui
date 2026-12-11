@@ -1,0 +1,2450 @@
+/*
+ * LEGION-UI — native eDEX skin for the defense station.
+ * Only theme variables (--color_r/g/b), native fonts, thin beveled borders and
+ * the single danger accent #ff2a5f. Everything recolors on theme change because
+ * the theme is applied through CSS variables and the app reloads.
+ */
+
+:root {
+    --legion_line: rgba(var(--color_r), var(--color_g), var(--color_b), 0.28);
+    --legion_line_soft: rgba(var(--color_r), var(--color_g), var(--color_b), 0.14);
+    --legion_dim: rgba(var(--color_r), var(--color_g), var(--color_b), 0.58);
+    --legion_faint: rgba(var(--color_r), var(--color_g), var(--color_b), 0.35);
+    --legion_glow: 0 0 0.7vh rgba(var(--color_r), var(--color_g), var(--color_b), 0.28);
+    --legion_danger: #ff2a5f;
+}
+
+/* ============================================================
+ * Header
+ * ============================================================ */
+
+#legion_header {
+    width: 100%;
+    height: 4.6vh;
+    min-height: 4.6vh;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6vw;
+    padding: 0 0.8vw;
+    background: linear-gradient(180deg, rgba(var(--color_r), var(--color_g), var(--color_b), 0.07), transparent);
+    border-bottom: 0.14vh solid var(--legion_line);
+    position: relative;
+    z-index: 40;
+    font-family: "United Sans", "Fira Mono", monospace;
+    letter-spacing: 0.06vh;
+}
+
+#legion_header::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 12vh;
+    height: 0.18vh;
+    background: rgb(var(--color_r), var(--color_g), var(--color_b));
+    box-shadow: var(--legion_glow);
+}
+
+#legion_brand {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    line-height: 1;
+    min-width: 18vh;
+}
+
+#legion_brand h1 {
+    margin: 0;
+    font-size: 2.6vh;
+    font-weight: 900;
+    letter-spacing: 0.35vh;
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    text-shadow: var(--legion_glow);
+}
+
+#legion_brand h1 span {
+    opacity: 0.55;
+    font-weight: 400;
+}
+
+#legion_brand i {
+    font-style: normal;
+    font-size: 0.82vh;
+    letter-spacing: 0.26vh;
+    opacity: 0.6;
+    margin-top: 0.35vh;
+}
+
+#legion_view_switch {
+    display: flex;
+    align-items: stretch;
+    gap: 0.5vh;
+}
+
+#legion_view_switch button,
+#legion_header_right button,
+#legion_analyzer_pick,
+#legion_exp_toolbar button,
+.legion_deck_tab,
+.legion_cure_buttons button,
+.legion_mon_toolbar button,
+.legion_hard_actions button,
+.legion_exp_actions button,
+#legion_exp_findbar button,
+.legion_dec_buttons button,
+.legion_dec_footer button,
+.legion_cure_actions button,
+#legion_vss_unlock {
+    font-family: "United Sans", "Fira Mono", monospace;
+    font-size: 1.12vh;
+    letter-spacing: 0.07vh;
+    color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.82);
+    background: transparent;
+    border: 0.12vh solid var(--legion_line);
+    padding: 0.45vh 0.72vh;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: background 0.12s, color 0.12s, box-shadow 0.12s, border-color 0.12s;
+    clip-path: polygon(0 0, calc(100% - 0.55vh) 0, 100% 0.55vh, 100% 100%, 0.55vh 100%, 0 100%, 0 0.55vh);
+}
+
+#legion_view_switch button:hover,
+#legion_header_right button:hover,
+#legion_analyzer_pick:hover,
+#legion_exp_toolbar button:hover,
+.legion_deck_tab:hover,
+.legion_cure_buttons button:hover,
+.legion_mon_toolbar button:hover,
+.legion_hard_actions button:hover,
+.legion_exp_actions button:hover,
+#legion_exp_findbar button:hover,
+.legion_dec_buttons button:hover,
+.legion_dec_footer button:hover,
+.legion_cure_actions button:hover,
+#legion_vss_unlock:hover {
+    background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.12);
+    box-shadow: var(--legion_glow);
+}
+
+#legion_view_switch button.active,
+#legion_exp_actions button.active,
+.legion_deck_tab_active {
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.16);
+    border-color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.7);
+    box-shadow: var(--legion_glow), inset 0 0 0.8vh rgba(var(--color_r), var(--color_g), var(--color_b), 0.12);
+}
+
+#legion_header_right {
+    display: flex;
+    align-items: center;
+    gap: 0.7vh;
+    font-size: 0.98vh;
+    letter-spacing: 0.05vh;
+    white-space: nowrap;
+}
+
+#legion_admin_state,
+#legion_radar_state {
+    opacity: 0.62;
+    padding: 0.3vh 0.45vh;
+    border-left: 0.12vh solid var(--legion_line);
+}
+
+#legion_admin_state.ok {
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    opacity: 0.9;
+}
+
+#legion_armor_toggle {
+    min-width: 17vh;
+    border-width: 0.16vh;
+    border-color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.55);
+    background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.08);
+    box-shadow: inset 0 0 0.8vh rgba(var(--color_r), var(--color_g), var(--color_b), 0.1);
+}
+
+#legion_armor_toggle b {
+    color: var(--legion_danger);
+    font-weight: 900;
+    margin-left: 0.3vh;
+    letter-spacing: 0.1vh;
+}
+
+#legion_armor_toggle.active {
+    background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.2);
+    box-shadow: var(--legion_glow), inset 0 0 1vh rgba(var(--color_r), var(--color_g), var(--color_b), 0.22);
+    border-color: rgb(var(--color_r), var(--color_g), var(--color_b));
+}
+
+#legion_armor_toggle.active b {
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    text-shadow: var(--legion_glow);
+}
+
+/* ============================================================
+ * Shared panels / controls
+ * ============================================================ */
+
+.legion_view {
+    width: 100%;
+    height: calc(48vh - 5.4vh);
+    min-height: 24vh;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    background: var(--color_light_black);
+    border: 0.14vh solid var(--legion_line);
+    position: relative;
+    overflow: hidden;
+    font-family: "United Sans", "Fira Mono", monospace;
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+}
+
+#ui_center > section#mod_map {
+    height: calc(48vh - 5.4vh);
+    min-height: 24vh;
+}
+
+.legion_view_hidden {
+    display: none !important;
+}
+
+.legion_view::before,
+.legion_panel::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 5vh;
+    height: 0.14vh;
+    background: rgb(var(--color_r), var(--color_g), var(--color_b));
+    opacity: 0.8;
+    pointer-events: none;
+}
+
+.legion_panel {
+    position: relative;
+    background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.025);
+    border: 0.1vh solid var(--legion_line_soft);
+    padding: 0.6vh 0.7vh;
+    box-sizing: border-box;
+    margin-bottom: 0.55vh;
+    box-shadow: inset 0 0 1.2vh rgba(var(--color_r), var(--color_g), var(--color_b), 0.045);
+}
+
+.legion_panel_title {
+    font-size: 1.05vh;
+    letter-spacing: 0.18vh;
+    text-transform: uppercase;
+    opacity: 0.75;
+    border-bottom: 0.1vh solid var(--legion_line_soft);
+    padding-bottom: 0.35vh;
+    margin-bottom: 0.5vh;
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5vh;
+}
+
+.legion_panel_title span {
+    opacity: 0.6;
+}
+
+.legion_empty,
+.legion_loading,
+.legion_tree_hint {
+    padding: 1.6vh;
+    text-align: center;
+    font-size: 1.1vh;
+    opacity: 0.6;
+    letter-spacing: 0.06vh;
+    line-height: 1.7;
+}
+
+.legion_loading span::after {
+    content: "▚▚▚";
+    display: inline-block;
+    margin-left: 0.6vh;
+    animation: legion_blink 1s steps(3) infinite;
+}
+
+@keyframes legion_blink {
+    50% { opacity: 0.25; }
+}
+
+.legion_ok {
+    font-size: 1.02vh;
+    opacity: 0.7;
+    line-height: 1.55;
+    padding: 0.35vh 0;
+}
+
+.legion_good { color: rgb(var(--color_r), var(--color_g), var(--color_b)); }
+.legion_bad { color: var(--legion_danger) !important; }
+.legion_warn { color: #ffd23f; }
+.legion_danger { color: var(--legion_danger) !important; border-color: rgba(255, 42, 95, 0.5) !important; }
+.legion_danger:hover { background: rgba(255, 42, 95, 0.14) !important; box-shadow: 0 0 0.8vh rgba(255, 42, 95, 0.3) !important; }
+
+.legion_mini {
+    font-family: "United Sans", "Fira Mono", monospace;
+    font-size: 0.92vh;
+    background: transparent;
+    color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.8);
+    border: 0.1vh solid var(--legion_line);
+    padding: 0.3vh 0.5vh;
+    cursor: pointer;
+    letter-spacing: 0.05vh;
+    white-space: nowrap;
+}
+.legion_mini:hover { background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.12); }
+
+.legion_check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4vh;
+    font-size: 0.96vh;
+    opacity: 0.8;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.legion_check input {
+    accent-color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    width: 1.3vh;
+    height: 1.3vh;
+}
+
+.legion_chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35vh;
+    margin: 0.4vh 0;
+}
+
+.legion_chips span,
+.legion_badge {
+    font-size: 0.86vh;
+    padding: 0.22vh 0.42vh;
+    border: 0.1vh solid var(--legion_line);
+    background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.06);
+    letter-spacing: 0.03vh;
+    color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.88);
+}
+
+.legion_badge {
+    color: var(--legion_danger);
+    border-color: rgba(255, 42, 95, 0.35);
+    flex-shrink: 0;
+}
+
+.legion_table_wrap {
+    width: 100%;
+    overflow: auto;
+    max-height: 40vh;
+}
+
+.legion_table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95vh;
+    font-family: "Fira Mono", monospace;
+}
+
+.legion_table th {
+    text-align: left;
+    font-family: "United Sans", monospace;
+    font-size: 0.84vh;
+    letter-spacing: 0.1vh;
+    font-weight: 400;
+    opacity: 0.55;
+    padding: 0.35vh 0.45vh;
+    border-bottom: 0.1vh solid var(--legion_line);
+    position: sticky;
+    top: 0;
+    background: var(--color_light_black);
+    z-index: 1;
+}
+
+.legion_table td {
+    padding: 0.32vh 0.45vh;
+    border-bottom: 0.06vh solid var(--legion_line_soft);
+    vertical-align: top;
+}
+
+.legion_table tr:hover td {
+    background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.06);
+}
+
+.legion_row_danger td {
+    color: var(--legion_danger);
+}
+
+.legion_path_cell {
+    max-width: 32vh;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 0.72;
+}
+
+.legion_meta_grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4vh 1vh;
+}
+
+.legion_meta_grid > div {
+    display: flex;
+    flex-direction: column;
+    border-left: 0.1vh solid var(--legion_line_soft);
+    padding-left: 0.5vh;
+}
+
+.legion_meta_grid span {
+    font-size: 0.78vh;
+    letter-spacing: 0.1vh;
+    opacity: 0.5;
+}
+
+.legion_meta_grid b {
+    font-size: 1vh;
+    font-weight: 400;
+    font-family: "Fira Mono", monospace;
+    overflow-wrap: anywhere;
+}
+
+/* ============================================================
+ * Notification stack + critical alarm + confirm
+ * ============================================================ */
+
+#legion_alerts {
+    position: fixed;
+    top: 8.4vh;
+    right: 1.1vw;
+    width: 34vh;
+    max-width: 30vw;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7vh;
+    z-index: 9500;
+    pointer-events: none;
+}
+
+.legion_alert {
+    pointer-events: auto;
+    position: relative;
+    padding: 0.85vh 1vh 0.9vh;
+    background: rgba(4, 6, 7, 0.94);
+    border: 0.14vh solid rgba(var(--color_r), var(--color_g), var(--color_b), 0.55);
+    box-shadow: 0 0 1.4vh rgba(var(--color_r), var(--color_g), var(--color_b), 0.16), inset 0 0 2vh rgba(var(--color_r), var(--color_g), var(--color_b), 0.05);
+    font-family: "United Sans", "Fira Mono", monospace;
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    animation: legion_alert_in 0.16s ease-out;
+    clip-path: polygon(0 0, calc(100% - 0.8vh) 0, 100% 0.8vh, 100% 100%, 0.8vh 100%, 0 100%, 0 0.8vh);
+}
+
+.legion_alert.critical {
+    border-color: rgba(255, 42, 95, 0.8);
+    box-shadow: 0 0 1.8vh rgba(255, 42, 95, 0.28), inset 0 0 2vh rgba(255, 42, 95, 0.08);
+    animation: legion_alert_critical 1.1s ease-in-out infinite alternate;
+}
+
+.legion_alert.closing {
+    opacity: 0;
+    transform: translateX(1.5vh);
+    transition: 0.15s;
+}
+
+@keyframes legion_alert_in {
+    from { opacity: 0; transform: translateX(1.6vh); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes legion_alert_critical {
+    from { box-shadow: 0 0 0.8vh rgba(255, 42, 95, 0.18), inset 0 0 1vh rgba(255, 42, 95, 0.04); }
+    to { box-shadow: 0 0 2.2vh rgba(255, 42, 95, 0.45), inset 0 0 2vh rgba(255, 42, 95, 0.12); }
+}
+
+.legion_alert h2 {
+    margin: 0 1.8vh 0.45vh 0;
+    font-size: 1.2vh;
+    letter-spacing: 0.1vh;
+    line-height: 1.35;
+    font-weight: 700;
+}
+
+.legion_alert.critical h2 {
+    color: var(--legion_danger);
+}
+
+.legion_alert p {
+    margin: 0 0 0.5vh;
+    font-size: 0.98vh;
+    line-height: 1.5;
+    opacity: 0.82;
+    white-space: pre-wrap;
+    max-height: 18vh;
+    overflow: auto;
+}
+
+.legion_alert_close {
+    position: absolute;
+    top: 0.35vh;
+    right: 0.4vh;
+    background: transparent;
+    border: none;
+    color: inherit;
+    opacity: 0.5;
+    cursor: pointer;
+    font-size: 1.1vh;
+    font-family: "Fira Mono", monospace;
+}
+
+.legion_alert_close:hover { opacity: 1; }
+
+.legion_alert_proc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4vh 0.8vh;
+    padding: 0.4vh;
+    margin-bottom: 0.5vh;
+    border-left: 0.12vh solid var(--legion_line);
+    background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.05);
+    font-size: 0.9vh;
+}
+
+.legion_alert_proc b {
+    font-size: 0.72vh;
+    letter-spacing: 0.08vh;
+    opacity: 0.5;
+    font-weight: 400;
+    margin-right: 0.2vh;
+}
+
+.legion_alert_proc .legion_alert_path {
+    width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.legion_alert_actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4vh;
+}
+
+.legion_alert_actions button {
+    font-family: "United Sans", monospace;
+    font-size: 0.92vh;
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.08);
+    border: 0.1vh solid var(--legion_line);
+    padding: 0.35vh 0.55vh;
+    cursor: pointer;
+    letter-spacing: 0.04vh;
+}
+
+.legion_alert_actions button:hover {
+    background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.2);
+}
+
+.legion_alert_actions button.danger {
+    color: var(--legion_danger);
+    border-color: rgba(255, 42, 95, 0.5);
+}
+
+#legion_critical,
+#legion_confirm {
+    position: fixed;
+    inset: 0;
+    z-index: 9990;
+    background: rgba(2, 3, 4, 0.82);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "United Sans", "Fira Mono", monospace;
+    backdrop-filter: blur(2px);
+}
+
+#legion_critical[hidden],
+#legion_confirm[hidden] {
+    display: none;
+}
+
+#legion_critical {
+    background: radial-gradient(circle, rgba(80, 0, 16, 0.72), rgba(2, 3, 4, 0.94));
+    animation: legion_critical_bg 0.9s infinite alternate;
+}
+
+@keyframes legion_critical_bg {
+    from { background-color: rgba(40, 0, 8, 0.5); }
+    to { background-color: rgba(120, 0, 26, 0.55); }
+}
+
+#legion_critical_box,
+#legion_confirm_box {
+    width: min(78vh, 78vw);
+    max-height: 86vh;
+    overflow: auto;
+    padding: 2.4vh 2.8vh;
+    background: rgba(5, 6, 8, 0.97);
+    border: 0.2vh solid var(--legion_danger);
+    box-shadow: 0 0 4vh rgba(255, 42, 95, 0.35), inset 0 0 5vh rgba(255, 42, 95, 0.06);
+    clip-path: polygon(0 0, calc(100% - 2vh) 0, 100% 2vh, 100% 100%, 2vh 100%, 0 100%, 0 2vh);
+    text-align: center;
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+}
+
+#legion_confirm_box {
+    border-color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.7);
+    box-shadow: 0 0 2.4vh rgba(var(--color_r), var(--color_g), var(--color_b), 0.2);
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    width: min(60vh, 70vw);
+    text-align: left;
+}
+
+#legion_critical_box h1 {
+    margin: 0 0 0.8vh;
+    font-size: 3.2vh;
+    letter-spacing: 0.5vh;
+    color: var(--legion_danger);
+    text-shadow: 0 0 1.6vh rgba(255, 42, 95, 0.6);
+}
+
+#legion_critical_box h2 {
+    margin: 0 0 1vh;
+    font-size: 1.7vh;
+    letter-spacing: 0.1vh;
+}
+
+#legion_critical_box p,
+#legion_confirm_box p {
+    font-size: 1.25vh;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    opacity: 0.92;
+}
+
+#legion_critical_actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7vh;
+    justify-content: center;
+    margin: 1.2vh 0;
+}
+
+#legion_critical_actions button,
+#legion_critical_close,
+#legion_confirm_box button {
+    font-family: "United Sans", monospace;
+    font-size: 1.2vh;
+    letter-spacing: 0.08vh;
+    padding: 0.7vh 1.1vh;
+    background: rgba(255, 42, 95, 0.1);
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    border: 0.14vh solid rgba(255, 42, 95, 0.6);
+    cursor: pointer;
+    text-transform: uppercase;
+}
+
+#legion_critical_actions button:hover,
+#legion_critical_close:hover,
+#legion_confirm_box button:hover {
+    background: rgba(255, 42, 95, 0.24);
+}
+
+#legion_confirm_box h1 {
+    margin: 0 0 0.8vh;
+    font-size: 1.8vh;
+    letter-spacing: 0.18vh;
+}
+
+#legion_confirm_box > div {
+    display: flex;
+    gap: 0.8vh;
+    margin-top: 1.4vh;
+}
+
+#legion_confirm_box button {
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    border-color: var(--legion_line);
+    background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.06);
+}
+
+#legion_confirm_box #legion_confirm_yes {
+    border-color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.7);
+    background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.14);
+}
+
+/* ============================================================
+ * Radar HUD
+ * ============================================================ */
+
+#legion_radar {
+    position: fixed;
+    top: 5.4vh;
+    right: 1.1vw;
+    width: 26vh;
+    max-width: 22vw;
+    z-index: 9000;
+    font-family: "United Sans", "Fira Mono", monospace;
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    background: rgba(4, 6, 7, 0.9);
+    border: 0.12vh solid var(--legion_line);
+    box-shadow: 0 0 1.2vh rgba(var(--color_r), var(--color_g), var(--color_b), 0.12);
+    clip-path: polygon(0 0, calc(100% - 0.8vh) 0, 100% 0.8vh, 100% 100%, 0 100%);
+}
+
+#legion_alerts ~ #legion_radar,
+#legion_radar { transition: width 0.16s; }
+
+#legion_radar_head {
+    display: flex;
+    align-items: center;
+    gap: 0.4vh;
+    padding: 0.5vh 0.6vh;
+    cursor: pointer;
+    font-size: 0.95vh;
+    letter-spacing: 0.06vh;
+    border-bottom: 0.08vh solid transparent;
+}
+
+.legion_radar_title {
+    font-weight: 700;
+    letter-spacing: 0.1vh;
+    white-space: nowrap;
+}
+
+#legion_radar_status {
+    margin-left: auto;
+    font-size: 0.74vh;
+    opacity: 0.55;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.legion_radar_chev {
+    font-size: 0.7vh;
+    opacity: 0.55;
+    transition: transform 0.15s;
+}
+
+#legion_radar.legion_radar_open .legion_radar_chev { transform: rotate(180deg); }
+
+.legion_dot {
+    width: 0.7vh;
+    height: 0.7vh;
+    border-radius: 50%;
+    background: rgb(var(--color_r), var(--color_g), var(--color_b));
+    box-shadow: 0 0 0.8vh rgba(var(--color_r), var(--color_g), var(--color_b), 0.9);
+    flex-shrink: 0;
+    animation: legion_pulse 1.8s infinite;
+}
+
+#legion_radar.legion_radar_danger .legion_dot {
+    background: var(--legion_danger);
+    box-shadow: 0 0 0.9vh rgba(255, 42, 95, 0.9);
+    animation-duration: 0.8s;
+}
+
+@keyframes legion_pulse {
+    50% { opacity: 0.35; }
+}
+
+#legion_radar_body {
+    display: none;
+    max-height: 46vh;
+    overflow: auto;
+    border-top: 0.08vh solid var(--legion_line);
+}
+
+#legion_radar.legion_radar_open {
+    width: 44vh;
+    max-width: 36vw;
+}
+
+#legion_radar.legion_radar_open #legion_radar_body { display: block; }
+
+.legion_radar_empty {
+    padding: 1vh 0.7vh;
+    font-size: 0.9vh;
+    line-height: 1.5;
+    opacity: 0.62;
+}
+
+.legion_radar_empty span { font-size: 0.78vh; opacity: 0.6; }
+
+.legion_radar_row {
+    padding: 0.55vh 0.65vh;
+    border-bottom: 0.08vh solid var(--legion_line_soft);
+    font-size: 0.9vh;
+}
+
+.legion_radar_row_top {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5vh;
+    font-weight: 700;
+}
+
+.legion_radar_row_sub {
+    font-family: "Fira Mono", monospace;
+    font-size: 0.76vh;
+    opacity: 0.6;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin: 0.22vh 0;
+}
+
+.legion_radar_row_meta {
+    display: flex;
+    gap: 0.8vh;
+    font-size: 0.76vh;
+    opacity: 0.72;
+}
+
+.legion_radar_row_actions {
+    display: flex;
+    gap: 0.3vh;
+    margin-top: 0.35vh;
+}
+
+.legion_radar_row_actions button {
+    flex: 1;
+    font-family: "United Sans", monospace;
+    font-size: 0.72vh;
+    padding: 0.28vh 0.2vh;
+    background: transparent;
+    border: 0.08vh solid var(--legion_line);
+    color: inherit;
+    cursor: pointer;
+}
+
+.legion_radar_row_actions button:hover { background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.14); }
+
+#legion_radar_legend {
+    display: flex;
+    justify-content: space-around;
+    padding: 0.35vh;
+    font-size: 0.7vh;
+    opacity: 0.45;
+    letter-spacing: 0.08vh;
+}
+
+/* ============================================================
+ * Command deck
+ * ============================================================ */
+
+#legion_deck {
+    position: fixed;
+    inset: 0;
+    z-index: 9800;
+    background: rgba(2, 3, 4, 0.72);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-family: "United Sans", "Fira Mono", monospace;
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    backdrop-filter: blur(1.5px);
+}
+
+#legion_deck.legion_deck_visible { display: flex; }
+
+#legion_deck_panel {
+    width: min(112vh, 90vw);
+    height: min(74vh, 86vh);
+    background: rgba(4, 6, 7, 0.97);
+    border: 0.16vh solid rgba(var(--color_r), var(--color_g), var(--color_b), 0.55);
+    box-shadow: 0 0 3vh rgba(var(--color_r), var(--color_g), var(--color_b), 0.2), inset 0 0 3vh rgba(var(--color_r), var(--color_g), var(--color_b), 0.04);
+    clip-path: polygon(0 0, calc(100% - 1.6vh) 0, 100% 1.6vh, 100% 100%, 1.6vh 100%, 0 100%, 0 1.6vh);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+#legion_deck_header {
+    display: flex;
+    align-items: center;
+    gap: 1vh;
+    padding: 1vh 1.2vh;
+    border-bottom: 0.12vh solid var(--legion_line);
+}
+
+.legion_deck_mark {
+    font-size: 3vh;
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    text-shadow: var(--legion_glow);
+}
+
+#legion_deck_title {
+    font-size: 1.8vh;
+    letter-spacing: 0.22vh;
+    font-weight: 900;
+}
+
+#legion_deck_sub {
+    font-size: 0.9vh;
+    opacity: 0.55;
+    margin-top: 0.3vh;
+    letter-spacing: 0.04vh;
+}
+
+#legion_deck_close {
+    margin-left: auto;
+    background: transparent;
+    border: 0.12vh solid var(--legion_line);
+    color: inherit;
+    font-family: "Fira Mono", monospace;
+    font-size: 1.1vh;
+    padding: 0.45vh 0.6vh;
+    cursor: pointer;
+}
+
+#legion_deck_close:hover { background: rgba(255, 42, 95, 0.16); border-color: var(--legion_danger); }
+
+#legion_deck_search_wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.6vh;
+    padding: 0.7vh 1.2vh;
+    border-bottom: 0.1vh solid var(--legion_line_soft);
+}
+
+.legion_deck_prompt {
+    font-size: 1.4vh;
+    opacity: 0.65;
+}
+
+#legion_deck_search {
+    flex: 1;
+    background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.04);
+    border: 0.1vh solid var(--legion_line);
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    font-family: "Fira Mono", monospace;
+    font-size: 1.12vh;
+    padding: 0.55vh 0.7vh;
+    outline: none;
+}
+
+#legion_deck_search:focus {
+    border-color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.8);
+    box-shadow: var(--legion_glow);
+}
+
+#legion_deck_count {
+    font-size: 0.85vh;
+    opacity: 0.55;
+    white-space: nowrap;
+}
+
+#legion_deck_tabs {
+    display: flex;
+    gap: 0.3vh;
+    padding: 0.55vh 1.2vh 0;
+    border-bottom: 0.1vh solid var(--legion_line_soft);
+}
+
+.legion_deck_tab {
+    font-size: 0.94vh;
+    padding: 0.5vh 0.75vh;
+    border-bottom: none;
+    clip-path: polygon(0 0, calc(100% - 0.5vh) 0, 100% 0.5vh, 100% 100%, 0 100%);
+}
+
+#legion_deck_rows {
+    flex: 1;
+    overflow: auto;
+    padding: 0.6vh 1.2vh;
+}
+
+.legion_deck_row {
+    display: flex;
+    gap: 1vh;
+    padding: 0.7vh 0.6vh;
+    border-bottom: 0.08vh solid var(--legion_line_soft);
+}
+
+.legion_deck_row:hover { background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.04); }
+
+.legion_deck_row_text { flex: 1; min-width: 0; }
+
+.legion_deck_row_title {
+    font-size: 1.08vh;
+    font-weight: 700;
+    letter-spacing: 0.05vh;
+}
+
+.legion_deck_row_desc {
+    font-size: 0.88vh;
+    opacity: 0.58;
+    margin: 0.22vh 0 0.35vh;
+    line-height: 1.4;
+}
+
+.legion_deck_row_cmd {
+    margin: 0;
+    font-family: "Fira Mono", monospace;
+    font-size: 0.82vh;
+    line-height: 1.45;
+    background: rgba(0, 0, 0, 0.35);
+    border-left: 0.12vh solid var(--legion_line);
+    padding: 0.35vh 0.5vh;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.82);
+}
+
+.legion_deck_row_actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3vh;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.legion_deck_row_actions button {
+    font-family: "United Sans", monospace;
+    font-size: 0.8vh;
+    padding: 0.38vh 0.55vh;
+    border: 0.1vh solid var(--legion_line);
+    background: transparent;
+    color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.85);
+    cursor: pointer;
+    white-space: nowrap;
+    letter-spacing: 0.04vh;
+}
+
+.legion_deck_row_actions button:hover {
+    background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.14);
+}
+
+.legion_deck_row_actions button[data-act="exec"] {
+    border-color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.55);
+}
+
+.legion_deck_empty {
+    padding: 3vh;
+    text-align: center;
+    font-size: 1.05vh;
+    opacity: 0.55;
+}
+
+#legion_deck_footer {
+    display: flex;
+    gap: 2vh;
+    padding: 0.55vh 1.2vh;
+    border-top: 0.1vh solid var(--legion_line_soft);
+    font-size: 0.8vh;
+    opacity: 0.45;
+}
+
+/* ============================================================
+ * Analyzer
+ * ============================================================ */
+
+#legion_analyzer {
+    padding: 0.45vh;
+    gap: 0.45vh;
+}
+
+.legion_dropzone {
+    display: flex;
+    align-items: center;
+    gap: 1vh;
+    min-height: 4.8vh;
+    padding: 0.4vh 0.8vh;
+    border: 0.1vh dashed var(--legion_line);
+    background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.025);
+    transition: background 0.15s, border-color 0.15s;
+    flex-shrink: 0;
+}
+
+.legion_dropzone.legion_drop_hot,
+.legion_dropzone.legion_drop_pulse {
+    border-color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.1);
+    box-shadow: inset 0 0 1.4vh rgba(var(--color_r), var(--color_g), var(--color_b), 0.12);
+}
+
+.legion_drop_icon {
+    font-size: 2.4vh;
+    opacity: 0.7;
+    line-height: 1;
+}
+
+.legion_drop_text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.28;
+    min-width: 0;
+}
+
+.legion_drop_text b {
+    font-size: 1.08vh;
+    letter-spacing: 0.14vh;
+}
+
+.legion_drop_text span {
+    font-size: 0.82vh;
+    opacity: 0.5;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#legion_analyzer_pick {
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+#legion_analyzer_filebar {
+    display: flex;
+    align-items: center;
+    gap: 1.1vh;
+    min-height: 3.4vh;
+    padding: 0.3vh 0.7vh;
+    border-left: 0.14vh solid var(--legion_line);
+    background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.02);
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+#legion_file_name {
+    font-size: 1.05vh;
+    font-weight: 700;
+    letter-spacing: 0.06vh;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 24vh;
+}
+
+#legion_file_meta {
+    font-size: 0.8vh;
+    opacity: 0.55;
+    white-space: nowrap;
+}
+
+#legion_file_hashes {
+    margin-left: auto;
+    display: flex;
+    gap: 0.9vh;
+    font-family: "Fira Mono", monospace;
+    font-size: 0.72vh;
+    opacity: 0.62;
+    min-width: 0;
+    overflow: hidden;
+}
+
+#legion_file_hashes span {
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 22vh;
+    border-bottom: 0.08vh dotted var(--legion_line);
+}
+
+#legion_file_hashes span:hover { opacity: 1; color: rgb(var(--color_r), var(--color_g), var(--color_b)); }
+
+#legion_analyzer_tabs {
+    display: flex;
+    gap: 0.25vh;
+    flex-shrink: 0;
+    border-bottom: 0.1vh solid var(--legion_line);
+}
+
+#legion_analyzer_tabs button {
+    font-family: "United Sans", monospace;
+    font-size: 0.94vh;
+    letter-spacing: 0.08vh;
+    color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.6);
+    background: transparent;
+    border: none;
+    border-bottom: 0.18vh solid transparent;
+    padding: 0.48vh 0.8vh;
+    cursor: pointer;
+}
+
+#legion_analyzer_tabs button:hover {
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.06);
+}
+
+#legion_analyzer_tabs button.active {
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    border-bottom-color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    text-shadow: var(--legion_glow);
+}
+
+#legion_analyzer_body {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.legion_apane {
+    height: 100%;
+    overflow: hidden;
+}
+
+.legion_apane_hidden { display: none; }
+
+.legion_pane_scroll {
+    height: 100%;
+    overflow: auto;
+    padding-right: 0.2vh;
+}
+
+.legion_verdict_top {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr 1fr;
+    gap: 0.5vh;
+    align-items: stretch;
+}
+
+.legion_verdict_top .legion_panel {
+    margin-bottom: 0.5vh;
+    min-width: 0;
+}
+
+.legion_dial_panel {
+    text-align: center;
+}
+
+#legion_dial {
+    width: 100%;
+    max-height: 12vh;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+}
+
+.legion_dial_caption {
+    font-size: 1.2vh;
+    letter-spacing: 0.18vh;
+    font-weight: 700;
+    margin-bottom: 0.3vh;
+}
+
+.legion_sigline {
+    font-size: 0.88vh;
+    letter-spacing: 0.06vh;
+}
+
+.legion_signer {
+    font-size: 0.72vh;
+    opacity: 0.55;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.legion_file_kind {
+    margin-top: 0.35vh;
+    font-size: 0.78vh;
+    opacity: 0.55;
+    line-height: 1.4;
+}
+
+.legion_bar_row { margin-bottom: 0.55vh; }
+
+.legion_bar_head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8vh;
+    letter-spacing: 0.05vh;
+    margin-bottom: 0.22vh;
+    opacity: 0.9;
+}
+
+.legion_bar {
+    height: 0.7vh;
+    background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.08);
+    border: 0.06vh solid var(--legion_line_soft);
+    overflow: hidden;
+}
+
+.legion_bar i {
+    display: block;
+    height: 100%;
+    transition: width 0.3s;
+    box-shadow: 0 0 0.6vh currentColor;
+}
+
+.legion_packinfo {
+    margin-top: 0.4vh;
+    font-size: 0.78vh;
+    opacity: 0.58;
+    line-height: 1.4;
+}
+
+.legion_family { border-bottom: 0.08vh solid var(--legion_line_soft); padding: 0.4vh 0; }
+.legion_family:last-child { border-bottom: none; }
+
+.legion_family_name {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.98vh;
+    font-weight: 700;
+    color: var(--legion_danger);
+}
+
+.legion_family_name b { color: var(--legion_danger); }
+
+.legion_family_ev {
+    font-family: "Fira Mono", monospace;
+    font-size: 0.72vh;
+    opacity: 0.6;
+    margin-top: 0.2vh;
+    overflow-wrap: anywhere;
+}
+
+.legion_family_mutex {
+    font-family: "Fira Mono", monospace;
+    font-size: 0.7vh;
+    opacity: 0.5;
+    margin-top: 0.18vh;
+    overflow-wrap: anywhere;
+}
+
+.legion_warnbox {
+    font-size: 0.92vh;
+    line-height: 1.45;
+    border-left: 0.14vh solid #ffd23f;
+    padding: 0.35vh 0.55vh;
+    background: rgba(255, 210, 63, 0.05);
+}
+
+.legion_warnbox > .legion_chips span { border-color: rgba(255, 210, 63, 0.25); }
+
+.legion_head_result {
+    font-family: "Fira Mono", monospace;
+    font-size: 0.8vh;
+    margin-top: 0.35vh;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    opacity: 0.8;
+}
+
+.legion_exfil_row {
+    display: flex;
+    gap: 0.7vh;
+    align-items: flex-start;
+    padding: 0.42vh 0;
+    border-bottom: 0.08vh solid var(--legion_line_soft);
+}
+
+.legion_exfil_main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+    line-height: 1.35;
+}
+
+.legion_exfil_main b {
+    font-size: 0.76vh;
+    letter-spacing: 0.08vh;
+    opacity: 0.6;
+    font-weight: 400;
+}
+
+.legion_exfil_main span {
+    font-family: "Fira Mono", monospace;
+    font-size: 0.84vh;
+    overflow-wrap: anywhere;
+}
+
+.legion_exfil_main i {
+    font-style: normal;
+    font-size: 0.76vh;
+    opacity: 0.55;
+}
+
+.legion_exfil_main em {
+    font-style: normal;
+    font-size: 0.74vh;
+    opacity: 0.7;
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+}
+
+.legion_exfil_actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25vh;
+    flex-shrink: 0;
+}
+
+.legion_zones {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.4vh;
+}
+
+.legion_zone {
+    border: 0.08vh solid var(--legion_line_soft);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.legion_zone h5 {
+    margin: 0;
+    padding: 0.35vh 0.45vh;
+    font-size: 0.72vh;
+    letter-spacing: 0.07vh;
+    border-bottom: 0.08vh solid var(--legion_line);
+    display: flex;
+    justify-content: space-between;
+    font-weight: 400;
+    opacity: 0.7;
+}
+
+.legion_zone h5 span { opacity: 0.55; }
+
+.legion_zone_fs h5 { border-bottom-color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.5); }
+.legion_zone_reg h5 { border-bottom-color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.35); }
+.legion_zone_proc h5 { border-bottom-color: rgba(255, 210, 63, 0.45); }
+.legion_zone_net h5 { border-bottom-color: rgba(255, 42, 95, 0.45); }
+
+.legion_zone_items {
+    max-height: 16vh;
+    overflow: auto;
+}
+
+.legion_zone_empty {
+    font-size: 0.75vh;
+    opacity: 0.4;
+    padding: 0.5vh;
+    text-align: center;
+}
+
+.legion_route {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.3vh;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    border-bottom: 0.06vh solid var(--legion_line_soft);
+    color: inherit;
+    cursor: pointer;
+    padding: 0.32vh 0.35vh;
+    font-family: "Fira Mono", monospace;
+    font-size: 0.72vh;
+    line-height: 1.35;
+}
+
+.legion_route:hover { background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.08); }
+
+.legion_route .legion_badge {
+    font-size: 0.62vh;
+    padding: 0.12vh 0.25vh;
+    line-height: 1.2;
+}
+
+.legion_route_val {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    opacity: 0.85;
+}
+
+.legion_route em {
+    font-style: normal;
+    opacity: 0.5;
+    flex-shrink: 0;
+}
+
+.legion_route_hint {
+    font-size: 0.72vh;
+    opacity: 0.45;
+    margin-top: 0.3vh;
+}
+
+.legion_hard_actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4vh;
+}
+
+.legion_hard_actions button {
+    font-size: 1vh;
+    padding: 0.5vh 0.7vh;
+}
+
+.legion_blocked_list { margin-top: 0.5vh; }
+
+.legion_blocked_row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5vh;
+    padding: 0.28vh 0;
+    border-bottom: 0.06vh solid var(--legion_line_soft);
+    font-family: "Fira Mono", monospace;
+    font-size: 0.78vh;
+}
+
+.legion_blocked_row span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 0.75;
+}
+
+.legion_hash_row {
+    display: flex;
+    gap: 0.8vh;
+    align-items: baseline;
+    font-family: "Fira Mono", monospace;
+    font-size: 0.8vh;
+    padding: 0.28vh 0.35vh;
+    cursor: pointer;
+    border-bottom: 0.06vh solid var(--legion_line_soft);
+}
+
+.legion_hash_row:hover { background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.07); }
+
+.legion_hash_row span {
+    width: 7vh;
+    flex-shrink: 0;
+    opacity: 0.55;
+    font-size: 0.72vh;
+    letter-spacing: 0.07vh;
+}
+
+.legion_hash_row code {
+    font-family: "Fira Mono", monospace;
+    overflow-wrap: anywhere;
+}
+
+.legion_details {
+    margin-top: 0.5vh;
+    font-size: 0.8vh;
+}
+
+.legion_details summary {
+    cursor: pointer;
+    opacity: 0.65;
+    letter-spacing: 0.06vh;
+    padding: 0.3vh 0;
+}
+
+.legion_import_group { margin-bottom: 0.5vh; }
+
+.legion_import_group h5 {
+    margin: 0 0 0.2vh;
+    font-size: 0.82vh;
+    letter-spacing: 0.09vh;
+    color: var(--legion_danger);
+    font-weight: 400;
+}
+
+.legion_import_row {
+    display: flex;
+    gap: 0.6vh;
+    font-family: "Fira Mono", monospace;
+    font-size: 0.75vh;
+    padding: 0.2vh 0;
+    border-bottom: 0.05vh solid var(--legion_line_soft);
+    line-height: 1.4;
+}
+
+.legion_import_row b {
+    flex-shrink: 0;
+    width: 18vh;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 400;
+    opacity: 0.72;
+}
+
+.legion_import_row span { opacity: 0.58; overflow-wrap: anywhere; }
+
+.legion_filter_bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3vh;
+    margin-bottom: 0.4vh;
+}
+
+.legion_filter_bar button {
+    font-family: "United Sans", monospace;
+    font-size: 0.76vh;
+    background: transparent;
+    border: 0.08vh solid var(--legion_line_soft);
+    color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.7);
+    padding: 0.28vh 0.45vh;
+    cursor: pointer;
+}
+
+.legion_filter_bar button.active {
+    border-color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.6);
+    background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.1);
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+}
+
+.legion_strings,
+.legion_ascii {
+    margin: 0;
+    font-family: "Fira Mono", monospace;
+    font-size: 0.78vh;
+    line-height: 1.5;
+    max-height: 34vh;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    opacity: 0.82;
+    background: rgba(0, 0, 0, 0.25);
+    padding: 0.4vh;
+    border-left: 0.1vh solid var(--legion_line_soft);
+}
+
+.legion_sast_summary {
+    display: flex;
+    gap: 0.5vh;
+    flex-wrap: wrap;
+    margin-bottom: 0.5vh;
+}
+
+.legion_sev {
+    font-family: "United Sans", monospace;
+    font-size: 0.74vh;
+    letter-spacing: 0.05vh;
+    padding: 0.22vh 0.4vh;
+    border: 0.08vh solid var(--legion_line);
+}
+
+.legion_sev_critical { color: var(--legion_danger); border-color: rgba(255, 42, 95, 0.5); }
+.legion_sev_high { color: #ffd23f; border-color: rgba(255, 210, 63, 0.45); }
+.legion_sev_medium { color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.85); }
+.legion_sev_info { color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.55); }
+
+.legion_sast_row {
+    border-left: 0.18vh solid var(--legion_line);
+    padding: 0.45vh 0.6vh;
+    margin-bottom: 0.4vh;
+    background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.025);
+}
+
+.legion_sast_row.legion_sev_critical { border-left-color: var(--legion_danger); }
+.legion_sast_row.legion_sev_high { border-left-color: #ffd23f; }
+
+.legion_sast_head {
+    display: flex;
+    align-items: center;
+    gap: 0.6vh;
+    font-size: 0.8vh;
+}
+
+.legion_sast_head b {
+    font-size: 0.92vh;
+    letter-spacing: 0.06vh;
+}
+
+.legion_sast_head em {
+    margin-left: auto;
+    font-style: normal;
+    opacity: 0.55;
+    font-family: "Fira Mono", monospace;
+}
+
+.legion_sast_row code {
+    display: block;
+    font-family: "Fira Mono", monospace;
+    font-size: 0.78vh;
+    background: rgba(0, 0, 0, 0.3);
+    padding: 0.3vh 0.4vh;
+    margin: 0.3vh 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    opacity: 0.85;
+}
+
+.legion_sast_row p {
+    margin: 0.2vh 0 0.35vh;
+    font-size: 0.84vh;
+    line-height: 1.5;
+    opacity: 0.72;
+}
+
+.legion_dec_grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6vh;
+    height: 100%;
+}
+
+.legion_dec_left,
+.legion_dec_right {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+#legion_dec_input {
+    flex: 1;
+    min-height: 12vh;
+    resize: none;
+    background: rgba(0, 0, 0, 0.3);
+    border: 0.1vh solid var(--legion_line);
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    font-family: "Fira Mono", monospace;
+    font-size: 0.82vh;
+    line-height: 1.45;
+    padding: 0.5vh;
+    outline: none;
+}
+
+#legion_dec_input:focus { border-color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.7); }
+
+.legion_dec_xor {
+    display: flex;
+    align-items: center;
+    gap: 0.5vh;
+    margin: 0.35vh 0;
+    font-size: 0.78vh;
+    opacity: 0.8;
+}
+
+.legion_dec_xor input {
+    width: 7vh;
+    background: rgba(0, 0, 0, 0.3);
+    border: 0.1vh solid var(--legion_line);
+    color: inherit;
+    font-family: "Fira Mono", monospace;
+    font-size: 0.8vh;
+    padding: 0.25vh 0.35vh;
+    outline: none;
+}
+
+.legion_dec_buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3vh;
+}
+
+.legion_dec_buttons button { font-size: 0.78vh; padding: 0.32vh 0.45vh; }
+
+.legion_dec_output {
+    flex: 1;
+    margin: 0;
+    min-height: 12vh;
+    max-height: 34vh;
+    overflow: auto;
+    font-family: "Fira Mono", monospace;
+    font-size: 0.8vh;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: rgba(0, 0, 0, 0.3);
+    border: 0.1vh solid var(--legion_line_soft);
+    border-left: 0.14vh solid var(--legion_line);
+    padding: 0.5vh;
+}
+
+.legion_dec_footer {
+    display: flex;
+    gap: 0.3vh;
+    margin-top: 0.35vh;
+}
+
+#legion_dec_meta {
+    font-family: "Fira Mono", monospace;
+    font-size: 0.7vh;
+    opacity: 0.6;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+/* live monitor */
+
+.legion_mon_toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35vh;
+    margin-bottom: 0.5vh;
+}
+
+.legion_mon_toolbar button { font-size: 0.84vh; padding: 0.38vh 0.5vh; }
+
+#legion_mon_state {
+    margin-left: auto;
+    font-size: 0.78vh;
+    opacity: 0.55;
+    letter-spacing: 0.05vh;
+}
+
+.legion_mon_row { cursor: pointer; }
+
+.legion_mon_table {
+    max-height: 26vh;
+    overflow: auto;
+}
+
+.legion_thread_actions {
+    display: flex;
+    align-items: center;
+    gap: 0.4vh;
+    flex-wrap: wrap;
+    margin-bottom: 0.4vh;
+    font-size: 0.8vh;
+}
+
+.legion_thread_actions span {
+    margin-right: auto;
+    opacity: 0.65;
+    letter-spacing: 0.05vh;
+}
+
+.legion_thread_table td { font-size: 0.75vh; }
+
+.legion_thread_buttons { display: flex; gap: 0.2vh; }
+
+.legion_thread_buttons .legion_mini { font-size: 0.68vh; padding: 0.22vh 0.3vh; }
+
+.legion_watch_log {
+    max-height: 20vh;
+    overflow: auto;
+    font-family: "Fira Mono", monospace;
+    font-size: 0.76vh;
+}
+
+.legion_watch_row {
+    display: grid;
+    grid-template-columns: 7vh 9vh minmax(0, 1fr);
+    gap: 0.4vh;
+    padding: 0.2vh 0;
+    border-bottom: 0.05vh solid var(--legion_line_soft);
+}
+
+.legion_watch_row span { opacity: 0.45; }
+.legion_watch_row b { font-weight: 400; color: rgb(var(--color_r), var(--color_g), var(--color_b)); letter-spacing: 0.04vh; }
+.legion_watch_row em { font-style: normal; opacity: 0.8; overflow-wrap: anywhere; }
+
+/* ============================================================
+ * Explorer / code dissector
+ * ============================================================ */
+
+#legion_explorer {
+    padding: 0.4vh;
+    gap: 0.4vh;
+}
+
+#legion_exp_toolbar {
+    display: flex;
+    align-items: center;
+    gap: 0.3vh;
+    flex-wrap: nowrap;
+    padding-bottom: 0.4vh;
+    border-bottom: 0.1vh solid var(--legion_line);
+    flex-shrink: 0;
+    overflow-x: auto;
+}
+
+#legion_exp_toolbar button { font-size: 0.8vh; padding: 0.34vh 0.45vh; flex-shrink: 0; }
+
+#legion_exp_path,
+#legion_exp_folder_search,
+#legion_exp_find {
+    background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.04);
+    border: 0.1vh solid var(--legion_line);
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    font-family: "Fira Mono", monospace;
+    font-size: 0.8vh;
+    padding: 0.34vh 0.45vh;
+    outline: none;
+    min-width: 0;
+}
+
+#legion_exp_path { flex: 1; min-width: 18vh; }
+#legion_exp_folder_search { width: 14vh; flex-shrink: 0; }
+#legion_exp_path:focus,
+#legion_exp_folder_search:focus,
+#legion_exp_find:focus { border-color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.7); box-shadow: var(--legion_glow); }
+
+#legion_exp_grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 20% minmax(0, 1fr) 31%;
+    gap: 0.4vh;
+}
+
+.legion_exp_col {
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    border: 0.08vh solid var(--legion_line_soft);
+    background: rgba(0, 0, 0, 0.12);
+}
+
+#legion_exp_center {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+#legion_exp_tree { padding: 0.3vh; }
+#legion_exp_right { padding: 0.5vh; }
+
+#legion_exp_header {
+    display: flex;
+    align-items: center;
+    gap: 0.5vh;
+    flex-wrap: wrap;
+    padding: 0.35vh 0.5vh;
+    border-bottom: 0.1vh solid var(--legion_line);
+    flex-shrink: 0;
+    min-height: 3vh;
+}
+
+.legion_exp_title {
+    font-size: 0.98vh;
+    font-weight: 700;
+    letter-spacing: 0.05vh;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 34vh;
+}
+
+.legion_exp_actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.3vh;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.legion_exp_actions span {
+    font-size: 0.72vh;
+    opacity: 0.5;
+    letter-spacing: 0.04vh;
+    white-space: nowrap;
+}
+
+.legion_exp_actions button { font-size: 0.74vh; padding: 0.28vh 0.4vh; }
+
+#legion_exp_findbar {
+    display: flex;
+    align-items: center;
+    gap: 0.35vh;
+    padding: 0.3vh 0.5vh;
+    background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.06);
+    border-bottom: 0.1vh solid var(--legion_line);
+    flex-shrink: 0;
+}
+
+#legion_exp_findbar[hidden] { display: none; }
+
+#legion_exp_findbar > span {
+    font-size: 0.68vh;
+    opacity: 0.5;
+    letter-spacing: 0.06vh;
+}
+
+#legion_exp_find { flex: 1; min-width: 6vh; }
+
+#legion_exp_findcount {
+    font-family: "Fira Mono", monospace;
+    font-size: 0.72vh;
+    opacity: 0.6;
+    white-space: nowrap;
+}
+
+#legion_exp_view {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    position: relative;
+}
+
+.legion_explorer_welcome {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8vh;
+    opacity: 0.65;
+    letter-spacing: 0.12vh;
+}
+
+.legion_explorer_welcome b { font-size: 2vh; }
+.legion_explorer_welcome span { font-size: 0.9vh; opacity: 0.6; }
+
+/* directory + structure tree */
+
+.legion_tree_file {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.4vh 0.35vh;
+    font-size: 0.9vh;
+    font-weight: 700;
+    border-bottom: 0.12vh solid var(--legion_line);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.legion_tree_file span {
+    font-size: 0.62vh;
+    font-weight: 400;
+    letter-spacing: 0.07vh;
+    opacity: 0.5;
+    flex-shrink: 0;
+    margin-left: 0.3vh;
+}
+
+.legion_dir_path {
+    font-family: "Fira Mono", monospace;
+    font-size: 0.68vh;
+    opacity: 0.45;
+    padding: 0.25vh 0.35vh;
+    overflow-wrap: anywhere;
+}
+
+.legion_tree_group { border-bottom: 0.06vh solid var(--legion_line_soft); }
+
+.legion_tree_group h5 {
+    display: flex;
+    justify-content: space-between;
+    margin: 0;
+    padding: 0.35vh 0.35vh 0.25vh;
+    font-size: 0.7vh;
+    font-weight: 400;
+    letter-spacing: 0.1vh;
+    opacity: 0.6;
+    position: sticky;
+    top: 0;
+    background: rgba(5, 7, 8, 0.94);
+    z-index: 1;
+}
+
+.legion_tree_group_danger h5 { color: var(--legion_danger); opacity: 0.85; }
+
+.legion_tree_item {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2vh;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    border-left: 0.1vh solid transparent;
+    color: inherit;
+    cursor: pointer;
+    padding: 0.28vh 0.35vh;
+    font-family: "Fira Mono", monospace;
+    font-size: 0.72vh;
+    line-height: 1.35;
+}
+
+.legion_tree_item:hover {
+    background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.08);
+    border-left-color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.6);
+}
+
+.legion_tree_item b {
+    font-weight: 400;
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.92);
+}
+
+.legion_tree_item span {
+    width: 100%;
+    opacity: 0.45;
+    font-size: 0.66vh;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.legion_tree_item em {
+    font-style: normal;
+    opacity: 0.45;
+    font-size: 0.66vh;
+    flex-shrink: 0;
+}
+
+.legion_tree_danger b,
+.legion_tree_danger em { color: var(--legion_danger); }
+.legion_tree_danger { border-left-color: rgba(255, 42, 95, 0.25); }
+
+.legion_dir_row b { color: rgb(var(--color_r), var(--color_g), var(--color_b)); }
+
+/* code */
+
+.legion_code {
+    font-family: "Fira Mono", monospace;
+    font-size: 0.78vh;
+    line-height: 1.55;
+    min-width: max-content;
+}
+
+.legion_code_line {
+    display: flex;
+    align-items: flex-start;
+    cursor: text;
+    border-left: 0.12vh solid transparent;
+}
+
+.legion_code_line:hover { background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.05); }
+
+.legion_code_line.legion_line_active {
+    background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.1);
+    border-left-color: rgb(var(--color_r), var(--color_g), var(--color_b));
+}
+
+.legion_code_line.legion_find_hit {
+    background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.16);
+    border-left-color: rgb(var(--color_r), var(--color_g), var(--color_b));
+}
+
+.legion_ln {
+    flex-shrink: 0;
+    width: 4.2vh;
+    text-align: right;
+    padding-right: 0.7vh;
+    opacity: 0.35;
+    user-select: none;
+    font-size: 0.7vh;
+}
+
+.legion_code_line code {
+    font-family: inherit;
+    white-space: pre;
+    color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.9);
+}
+
+.legion_code_more {
+    padding: 0.5vh;
+    font-size: 0.76vh;
+    opacity: 0.6;
+    border-top: 0.08vh solid var(--legion_line_soft);
+}
+
+.legion_code_more button {
+    font-family: "United Sans", monospace;
+    font-size: 0.74vh;
+    background: transparent;
+    border: 0.1vh solid var(--legion_line);
+    color: inherit;
+    padding: 0.25vh 0.4vh;
+    cursor: pointer;
+}
+
+/* Prism tokens — recolored from the theme, no foreign stylesheet */
+
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata { color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.42); font-style: italic; }
+
+.token.punctuation { color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.55); }
+
+.token.property,
+.token.tag,
+.token.boolean,
+.token.number,
+.token.constant,
+.token.symbol { color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.9); }
+
+.token.selector,
+.token.attr-name,
+.token.string,
+.token.char,
+.token.builtin,
+.token.inserted { color: rgb(var(--color_r), var(--color_g), var(--color_b)); }
+
+.token.operator,
+.token.entity,
+.token.url,
+.language-css .token.string,
+.style .token.string { color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.75); }
+
+.token.atrule,
+.token.attr-value,
+.token.keyword {
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    font-weight: 700;
+}
+
+.token.function,
+.token.class-name {
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    text-shadow: 0 0 0.5vh rgba(var(--color_r), var(--color_g), var(--color_b), 0.3);
+}
+
+.token.regex,
+.token.important,
+.token.variable { color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.95); }
+
+.token.deleted { color: var(--legion_danger); }
+.token.bold { font-weight: 700; }
+.token.italic { font-style: italic; }
+
+/* hex / ascii / PE */
+
+.legion_hex {
+    font-family: "Fira Mono", monospace;
+    font-size: 0.76vh;
+    line-height: 1.5;
+    padding: 0.3vh;
+}
+
+.legion_hex_line {
+    display: flex;
+    gap: 0.8vh;
+    white-space: pre;
+}
+
+.legion_hex_line span { opacity: 0.42; flex-shrink: 0; }
+.legion_hex_line code { color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.9); }
+.legion_hex_line em { font-style: normal; opacity: 0.55; }
+
+.legion_pe_struct { padding: 0.4vh; }
+
+.legion_pe_struct h4 {
+    margin: 1vh 0 0.4vh;
+    font-size: 0.82vh;
+    letter-spacing: 0.12vh;
+    font-weight: 400;
+    opacity: 0.7;
+    border-bottom: 0.08vh solid var(--legion_line_soft);
+    padding-bottom: 0.25vh;
+}
+
+/* right column */
+
+.legion_explain_body {
+    font-size: 0.82vh;
+    line-height: 1.5;
+    padding: 0.2vh 0.1vh;
+}
+
+.legion_explain_body p { margin: 0 0 0.45vh; }
+
+.legion_explain_code {
+    margin: 0.4vh 0;
+    padding: 0.4vh;
+    background: rgba(0, 0, 0, 0.35);
+    border-left: 0.12vh solid var(--legion_line);
+    font-family: "Fira Mono", monospace;
+    font-size: 0.74vh;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 12vh;
+    overflow: auto;
+}
+
+.legion_hint {
+    font-size: 0.76vh !important;
+    opacity: 0.5;
+    line-height: 1.5;
+}
+
+.legion_cure_buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3vh;
+}
+
+.legion_cure_buttons button {
+    width: 100%;
+    text-align: left;
+    font-size: 0.84vh;
+    padding: 0.45vh 0.55vh;
+}
+
+.legion_cure_full {
+    margin-top: 0.25vh;
+    border-color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.65) !important;
+    background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.1) !important;
+    font-weight: 700;
+}
+
+.legion_cure_output {
+    margin-top: 0.5vh;
+    font-size: 0.8vh;
+    line-height: 1.45;
+}
+
+.legion_cure_script {
+    max-height: 22vh;
+    overflow: auto;
+    font-family: "Fira Mono", monospace;
+    font-size: 0.7vh;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: rgba(0, 0, 0, 0.3);
+    border-left: 0.12vh solid var(--legion_line);
+    padding: 0.4vh;
+}
+
+.legion_cure_actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3vh;
+    margin-top: 0.4vh;
+}
+
+.legion_cure_actions button { font-size: 0.78vh; padding: 0.35vh 0.5vh; }
+
+/* narrow screens */
+
+@media (max-aspect-ratio: 4/3) {
+    #legion_header { height: 5.2vh; min-height: 5.2vh; }
+    #legion_brand { min-width: 12vh; }
+    #legion_brand h1 { font-size: 2.1vh; }
+    #legion_brand i { display: none; }
+    #legion_header_right { font-size: 0.78vh; gap: 0.3vh; }
+    #legion_radar_state, #legion_admin_state { display: none; }
+    #legion_armor_toggle { min-width: 12vh; }
+    #legion_view_switch button { font-size: 0.9vh; padding: 0.4vh 0.45vh; }
+    .legion_view { height: calc(46vh - 6vh); }
+    #ui_center > section#mod_map { height: calc(46vh - 6vh); }
+    #legion_exp_grid { grid-template-columns: 22% minmax(0, 1fr) 33%; }
+    #legion_verdict_top { grid-template-columns: 1fr 1fr; }
+    .legion_family_panel { grid-column: span 2; }
+    .legion_zones { grid-template-columns: 1fr 1fr; }
+    #legion_file_hashes { display: none; }
+}
+
+@media (max-height: 720px) {
+    #legion_header { height: 5vh; min-height: 5vh; }
+    .legion_view { height: calc(44vh - 5vh); }
+    #ui_center > section#mod_map { height: calc(44vh - 5vh); }
+    .legion_dropzone { min-height: 4vh; }
+    .legion_drop_text span { display: none; }
+}
+
+/* PowerShell bridge toolbar above the terminal tabs */
+
+#legion_term_toolbar {
+    width: calc(100% + 1.2vh);
+    margin-left: -0.6vh;
+    margin-top: -0.6vh;
+    min-height: 2.1vh;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5vh;
+    padding: 0.18vh 0.55vh;
+    border-bottom: 0.1vh solid var(--legion_line_soft);
+    background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.035);
+    flex-shrink: 0;
+    font-family: "United Sans", "Fira Mono", monospace;
+    z-index: 2;
+}
+
+#legion_cmddeck_button {
+    font-family: "United Sans", "Fira Mono", monospace;
+    font-size: 0.8vh;
+    letter-spacing: 0.05vh;
+    color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.85);
+    background: transparent;
+    border: 0.1vh solid var(--legion_line);
+    padding: 0.28vh 0.5vh;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+#legion_cmddeck_button:hover {
+    background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.14);
+    box-shadow: var(--legion_glow);
+}
+
+#legion_term_status {
+    font-size: 0.66vh;
+    letter-spacing: 0.08vh;
+    opacity: 0.42;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+section#main_shell > ul#main_shell_tabs {
+    margin-top: 0;
+}
+
+@media (max-height: 720px) {
+    #legion_term_status { display: none; }
+}
+
+.legion_cure_buttons button.legion_cure_detected {
+    border-color: rgba(255, 42, 95, 0.55);
+    background: rgba(255, 42, 95, 0.06);
+}
+
+.legion_cure_buttons button.legion_cure_detected span {
+    font-size: 0.62vh;
+    color: var(--legion_danger);
+    letter-spacing: 0.06vh;
+    margin-left: 0.3vh;
+}
+
+.legion_critical_proc {
+    width: 100%;
+    font-family: "Fira Mono", monospace;
+    font-size: 0.95vh;
+    line-height: 1.5;
+    padding: 0.5vh;
+    border: 0.1vh solid rgba(255, 42, 95, 0.35);
+    background: rgba(255, 42, 95, 0.06);
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    overflow-wrap: anywhere;
+}
+
+/* Compact header for 1366x768 and narrow centers */
+@media (max-width: 1600px) {
+    #legion_brand { min-width: 13vh; }
+    #legion_brand h1 { font-size: 2.1vh; letter-spacing: 0.22vh; }
+    #legion_brand i { display: none; }
+    #legion_header { gap: 0.35vw; padding: 0 0.5vw; }
+    #legion_view_switch { gap: 0.3vh; }
+    #legion_view_switch button { font-size: 0.94vh; padding: 0.38vh 0.45vh; }
+    #legion_header_right { gap: 0.35vh; font-size: 0.8vh; }
+    #legion_admin_state { display: none; }
+    #legion_armor_toggle { min-width: 13.5vh; font-size: 0.88vh; }
+}
+
+@media (max-width: 1200px) {
+    #legion_radar_state { display: none; }
+    #legion_brand h1 { font-size: 1.8vh; }
+    #legion_view_switch button { font-size: 0.82vh; letter-spacing: 0; padding: 0.35vh 0.35vh; }
+    #legion_armor_toggle { min-width: 11.5vh; font-size: 0.8vh; }
+}
+
+.legion_bars_panel .legion_bar_row:last-of-type { margin-bottom: 0.35vh; }
+.legion_loader_panel,
+.legion_exfil_panel,
+.legion_route_panel,
+.legion_hardblock { margin-top: 0.55vh; }
+.legion_hardblock { border-color: rgba(255, 42, 95, 0.28); }
+.legion_sast_list { margin-top: 0.25vh; }
+.legion_exp_kind,
+.legion_exp_size {
+    font-family: "Fira Mono", monospace;
+    font-size: 0.8vh;
+    color: var(--legion_muted);
+    white-space: nowrap;
+}
+.legion_exp_kind { color: rgb(var(--color_r), var(--color_g), var(--color_b)); }
