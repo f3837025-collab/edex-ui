@@ -1,166 +1,217 @@
-<p align="center">
-  <br>
-  <img alt="Logo" src="media/logo.png">
-  <br><br>
-  <a href="https://lgtm.com/projects/g/GitSquared/edex-ui/context:javascript"><img alt="undefined" src="https://img.shields.io/lgtm/grade/javascript/g/GitSquared/edex-ui.svg?logo=lgtm&logoWidth=18"/></a>
-  <br>
-  <a href="https://github.com/GitSquared/edex-ui/releases/latest"><img alt="undefined" src="https://img.shields.io/github/release/GitSquared/edex-ui.svg?style=popout"></a>
-  <a href="#featured-in"><img alt="undefined" src="https://img.shields.io/github/downloads/GitSquared/edex-ui/total.svg?style=popout"></a>
-  <a href="https://github.com/GitSquared/edex-ui/blob/master/LICENSE"><img alt="undefined" src="https://img.shields.io/github/license/GitSquared/edex-ui.svg?style=popout"></a>
-  <br>
-  <a href="https://github.com/GitSquared/edex-ui/releases/download/v2.2.8/eDEX-UI-Windows.exe" target="_blank"><img alt="undefined" src="https://badgen.net/badge/Download/Windows/?color=blue&icon=windows&label"></a>
-  <a href="https://github.com/GitSquared/edex-ui/releases/download/v2.2.8/eDEX-UI-macOS.dmg" target="_blank"><img alt="undefined" src="https://badgen.net/badge/Download/macOS/?color=grey&icon=apple&label"></a>
-  <a href="https://github.com/GitSquared/edex-ui/releases/download/v2.2.8/eDEX-UI-Linux-x86_64.AppImage" target="_blank"><img alt="undefined" src="https://badgen.net/badge/Download/Linux64/?color=orange&icon=terminal&label"></a>
-  <a href="https://github.com/GitSquared/edex-ui/releases/download/v2.2.8/eDEX-UI-Linux-arm64-AppImage" target="_blank"><img alt="undefined" src="https://badgen.net/badge/Download/LinuxArm64/?color=orange&icon=terminal&label"></a>
-  <a href="https://aur.archlinux.org/packages/edex-ui" target="_blank"><img alt="undefined" src="https://badgen.net/badge/AUR/Package/cyan"></a>
-  <br>
-  <a href="https://github.com/GitSquared/edex-ui/releases/tag/v2.2.8"><strong><i>(Project archived oct. 18th 2021)</i></strong></a>
-  <br><br><br>
-</p>
+<div align="center">
 
-eDEX-UI is a fullscreen, cross-platform terminal emulator and system monitor that looks and feels like a sci-fi computer interface.
+# LEGION-UI
+
+**Киберзащитная станция на базе eDEX-UI.**
+Терминал, 3D-карта угроз, статический анализ, песочница, живой радар потоков и броня данных — в одном интерфейсе.
+
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-00e5ff?style=for-the-badge&labelColor=05070a)](https://www.microsoft.com/windows)
+[![Electron](https://img.shields.io/badge/Electron-12-9d4edd?style=for-the-badge&labelColor=05070a)](https://www.electronjs.org/)
+[![PowerShell](https://img.shields.io/badge/PowerShell-5.1%2B-00ff9f?style=for-the-badge&labelColor=05070a)](https://learn.microsoft.com/powershell/)
+[![License](https://img.shields.io/badge/license-GPL--3.0-ff2a5f?style=for-the-badge&labelColor=05070a)](https://www.gnu.org/licenses/gpl-3.0.html)
+[![Based on eDEX-UI](https://img.shields.io/badge/based%20on-eDEX--UI-ffd23f?style=for-the-badge&labelColor=05070a)](https://github.com/GitSquared/edex-ui)
+[![Status](https://img.shields.io/badge/status-active-00e5ff?style=for-the-badge&labelColor=05070a)](#)
+
+</div>
 
 ---
 
-<a href="https://youtu.be/BGeY1rK19zA">
-  <img align="right" width="400" alt="Demo on YouTube" src="media/youtube-demo-teaser.gif">
-</a>
+> **LEGION-UI** — форк eDEX-UI, пересобранный в станцию защиты. Вся оболочка, уведомления и объяснения — на русском. Цвета, шрифты, тонкие светящиеся рамки и звуки остались нативными: станция перекрашивается вместе с темой (Tron, Matrix, Interstellar и другие). Красный `#ff2a5f` зарезервирован только для критических тревог.
 
-Heavily inspired from the [TRON Legacy movie effects](https://web.archive.org/web/20170511000410/http://jtnimoy.com/blogs/projects/14881671) (especially the [Board Room sequence](https://gmunk.com/TRON-Board-Room)), the eDEX-UI project was originally meant to be *"[DEX-UI](https://github.com/seenaburns/dex-ui) with less « art » and more « distributable software »"*.
+## Содержание
 
-While keeping a futuristic look and feel, it strives to maintain a certain level of functionality and to be usable in real-life scenarios, with the larger goal of bringing science-fiction UXs to the mainstream.
+- [Возможности](#возможности)
+  - [3D-карта и OSINT](#3d-карта-и-osint)
+  - [Анализатор и карта маршрута](#анализатор-и-карта-маршрута)
+  - [Песочница и живой монитор](#песочница-и-живой-монитор)
+  - [Броня данных и блокировщик](#броня-данных-и-блокировщик)
+  - [Проводник / код](#проводник--код)
+  - [Потоковый радар](#потоковый-радар)
+  - [PowerShell-мост](#powershell-мост)
+- [Встроенные команды](#встроенные-команды)
+- [Установка в Windows](#установка-в-windows)
+- [Горячие клавиши](#горячие-клавиши)
+- [Безопасность и ограничения](#безопасность-и-ограничения)
+- [Авторство и лицензия](#авторство-и-лицензия)
 
-<br>
+## Возможности
 
-It might or might not be a joke taken too seriously.
+### 3D-карта и OSINT
 
+- Глобус CesiumJS с тёмными слоями, атмосферой, границами, землёй и подсветкой соединений.
+- Пин вашего IP, геолокация через `ipwho.is`, поиск городов и адресов через Nominatim.
+- Слои: самолёты OpenSky, землетрясения USGS, 3D-здания (при наличии токена Cesium Ion), рельеф.
+- **Дуги угроз**: анализатор и команда `edex-geo` ставят красную точку на карте и рисуют дугу от вашего местоположения к C2/источнику утечки.
+- Все сетевые запросы идут напрямую из приложения; ключи и токены не отправляются на сторонние серверы LEGION-UI.
 
----
+### Анализатор и карта маршрута
 
-<p align="center">
-  <em>Jump to: <br><a href="#features">Features</a> — <a href="#screenshots">Screenshots</a> — <a href="#qa">Questions & Answers</a> — <strong><a href="#how-do-i-get-it">Download</a></strong> — <a href="#featured-in">Featured In</a> — <a href="#useful-commands-for-the-nerds">Contributor Instructions</a> — <a href="#credits">Credits</a></em>
-</p>
+Перетащите файл в верхнюю зону или выберите через диалог. Анализ полностью локальный: `fs`, `crypto`, `zlib`, `Buffer`.
 
-## Sponsor
+| Вкладка | Что делает |
+|---|---|
+| **ВЕРДИКТ** | Canvas-шкала риска (тема → жёлтый → `#ff2a5f`), пять поведенческих шкал, семейство и мьютексы, детектор загрузчика/самообновления, трекер эксфильтрации с гео и кнопкой **«ПОКАЗАТЬ НА 3D ГЛОБУСЕ»**, интерактивная карта маршрута из четырёх зон. |
+| **ПРОЦЕССЫ / ПОТОКИ** | Живой монитор: CPU, RAM, дисковый I/O, сеть, потоки (TID, приоритет, состояние, модуль), заморозка через `NtSuspendProcess`, подмена ответа, запуск в Windows Sandbox или на реальной системе с деревом путей каждые 500 мс. |
+| **PE / СТРУКТУРА** | MD5/SHA-1/SHA-256, тип файла, PE-заголовок, секции (W+E и энтропия >7.2 подсвечиваются), детект UPX/VMProtect/Themida/PyInstaller/Go/Rust/.NET, опасные WinAPI по группам, строки ASCII и UTF-16 с фильтрами. |
+| **SAST** | RCE, SQLi, XSS, path traversal, секреты в коде, слабая криптография, LOLBin-загрузка, обфускация. Номера строк и объяснения по-русски; переход сразу в диссектор. |
+| **ДЕКОДЕР** | Base64, Hex, Binary, URL, Unicode, Gzip/Zlib, XOR brute 0x00–0xFF, XOR с ключом, ROT13, JS/JSON prettify, Magic auto-decode. |
 
-**Want to help support my open-source experiments and learn some cool JavaScript tricks at the same time?**
+**Семейства**, которые распознаются по строкам и мьютексам: RedLine, LummaC2, Stealc, Vidar, Raccoon, MetaStealer, AsyncRAT, NjRAT, DcRat, XWorm, Quasar, AgentTesla.
 
-Click the banner below and sign up to **Bytes**, the only newsletter cool enough to be recommended by eDEX-UI.
+**Жёсткая блокировка** прямо из вердикта:
 
-[![Bytes by UI.dev](media/sponsor-uidev-bytes.jpg)](https://ui.dev/bytes/?r=gabriel)
+- `[ ОТРЕЗАТЬ ИНЕТ ]` — политика `netsh advfirewall` для всех профилей;
+- `[ ЗАМОРОЗИТЬ ФАЙЛ И ПАПКУ ]` — временный `icacls`-запрет чтения/записи/удаления, системные каталоги пропускаются;
+- `[ БАН НА ЗАПУСК ]` — `IFEO Debugger` + остановка процесса + правило брандмауэра, цель сохраняется в `blocked_targets.json` и снимается одной кнопкой;
+- `[ ПЕРЕКОДИРОВАТЬ В БЕЗОПАСНЫЙ ФАЙЛ ]` — для скриптов опасные вызовы заменяются на `[BLOCKED]`, base64/hex-блоки расшифровываются в комментарии, `http` → `hxxp`, результат `_SAFE.txt`; для PE — `MZ → DF`, EntryPoint обнуляется, создаётся `.defanged` и `_STRINGS.txt`.
 
-## Features
-- Fully featured terminal emulator with tabs, colors, mouse events, and support for `curses` and `curses`-like applications.
-- Real-time system (CPU, RAM, swap, processes) and network (GeoIP, active connections, transfer rates) monitoring.
-- Full support for touch-enabled displays, including an on-screen keyboard.
-- Directory viewer that follows the CWD (current working directory) of the terminal.
-- Advanced customization using themes, on-screen keyboard layouts, CSS injections. See the [wiki](https://github.com/GitSquared/edex-ui/wiki) for more info.
-- Optional sound effects made by a talented sound designer for maximum hollywood hacking vibe.
+### Песочница и живой монитор
 
-## Screenshots
-![Default screenshot](media/screenshot_default.png)
+- **Windows Sandbox** (Windows 10/11 Pro/Enterprise): генерируется `.wsb`, папка образца монтируется **только для чтения**, сеть можно включить или выключить.
+- **«ЗАПУСТИТЬ И СЛЕДИТЬ»** — запуск после подтверждения, затем дерево дочерних процессов и изменяемых файлов с метками времени каждые 500 мс.
+- **«ПОДМЕНЯТЬ ЛИЧНЫЕ ДАННЫЕ НА ФЕЙКИ»** — создаёт фейковые `Login Data`, `Cookies`, `tdata`, `wallet.dat`, `seed_phrase.txt` и поднимает локальный HTTP-ответчик с поддельным `200 / config`.
+- Заморозка и убийство отдельных потоков через `OpenThread` / `SuspendThread` / `TerminateThread`, всего процесса — через `NtSuspendProcess` и `taskkill`.
 
-_[neofetch](https://github.com/dylanaraps/neofetch) on eDEX-UI 2.2 with the default "tron" theme & QWERTY keyboard_
+### Броня данных и блокировщик
 
-![Blade screenshot](media/screenshot_blade.png)
+Переключатель **`[ БРОНЯ ДАННЫХ: ВЫКЛ/ВКЛ ]`** в правой части шапки.
 
-_Checking out available themes in [eDEX's config dir](https://github.com/GitSquared/edex-ui/wiki/userData) with [`ranger`](https://github.com/ranger/ranger) on eDEX-UI 2.2 with the "blade" theme_
+- Включается только с правами Администратора.
+- Временно ставит `icacls`-запрет чтения/записи на:
+  - Chrome, Edge, Yandex Browser `User Data`;
+  - Telegram Desktop `tdata`;
+  - Discord / PTB / Canary `Local Storage`;
+  - Electrum, Exodus, Bitcoin, Ethereum, Litecoin, Monero, Zcash, Coinomi, Binance.
+- Права **гарантированно восстанавливаются** при выключении брони и при обычном выходе из приложения. Состояние хранится в `armor_state.json`; если приложение упало, броня снимается при следующем запуске.
+- **Ловушки-приманки**: скрытые папки `.legion_bait` в `%TEMP%` и `Documents` с `passwords_2026.txt`, `seed_phrase.txt`, `wallet.dat`, `Telegram tdata.txt`. `fs.watch` + контроль времени доступа определяют чтение/изменение, PID ищется через Sysinternals `handle.exe` (если установлен) или журнал 4663, затем `taskkill`, блокировка сети и полноэкранная красная тревога.
+- **Watchdog**: отдельный скрытый PowerShell-процесс перезапускает станцию, если её убили, и пишет в `watchdog.log` последние процессы, события 4688 и Sysmon. При обычном выходе watchdog останавливается.
+- **High priority** выставляется через `wmic` при старте.
 
-![Disrupted screenshot](media/screenshot_disrupted.png)
+### Проводник / код
 
-_[cmatrix](https://github.com/abishekvashok/cmatrix) on eDEX-UI 2.2 with the experimental "tron-disrupted" theme, and the user-contributed DVORAK keyboard_
+Три колонки, которые прокручиваются независимо:
 
-![Horizon screenshot](media/screenshot_horizon.png)
+1. **Структура**: опасные вызовы (красным), PE-секции и импорты, функции, классы, сетевые запросы, пути и реестр. Клик ведёт к строке.
+2. **Исходник**: подсветка Prism, номера строк, `Ctrl+F`, сохранение. Бинарные файлы открываются как структура PE, HEX или ASCII. Файлы больше 2 МБ читаются кусками по 500 КБ с кнопкой **«ЗАГРУЗИТЬ ЦЕЛИКОМ»**.
+3. **Объяснение и лечение**: русское описание выбранной строки/функции/импорта и кнопки лечения для стилеров, RAT, шифровальщиков (включая защиту теневых копий от `vssadmin`), майнеров/клипперов, загрузчиков, rootkit/автозапуска. Скрипты создаются рядом с образцом, содержат реальные команды и запускаются кнопкой **«ВЫПОЛНИТЬ В POWERSHELL»** после подтверждения. Есть **«СОБРАТЬ ПОЛНОСТЬЮ ВЫЛЕЧЕННЫЙ ФАЙЛ»**: безопасная копия, объединённый `.ps1` и удаление анти-VM/анти-отладки из текстовых копий.
 
-_Editing eDEX-UI source code with `nvim` on eDEX-UI 2.2 with the custom [`horizon-full`](https://github.com/GitSquared/horizon-edex-theme) theme_
+Панель навигации: диски, рабочий стол, загрузки, AppData/Temp, история «Назад», ввод пути, поиск по папке и переключатель скрытых файлов.
 
-## Q&A
-#### How do I get it?
-Click on the little badges under the eDEX logo at the top of this page, or go to the [Releases](https://github.com/GitSquared/edex-ui/releases) tab, or download it through [one of the available repositories](https://repology.org/project/edex-ui/versions) (Homebrew, AUR...).
+### Потоковый радар
 
-Public release binaries are unsigned ([why](https://gaby.dev/posts/code-signing)). On Linux, you will need to `chmod +x` the AppImage file in order to run it.
-#### I have a problem!
-Search through the [Issues](https://github.com/GitSquared/edex-ui/issues) to see if yours has already been reported. If you're confident it hasn't been reported yet, feel free to open up a new one. If you see your issue and it's been closed, it probably means that the fix for it will ship in the next version, and you'll have to wait a bit.
-#### Can you disable the keyboard/the filesystem display?
-You can't disable them (yet) but you can hide them. See the `tron-notype` theme.
-#### Why is the file browser saying that "Tracking Failed"? (Windows only)
-On Linux and macOS, eDEX tracks where you're going in your terminal tab to display the content of the current folder on-screen.
-Sadly, this is technically impossible to do on Windows right now, so the file browser reverts back to a "detached" mode. You can still use it to browse files & directories and click on files to input their path in the terminal.
-#### Can this run on a Raspberry Pi / ARM device?
-We provide prebuilt arm64 builds. For other platforms, see [this issue comment](https://github.com/GitSquared/edex-ui/issues/313#issuecomment-443465345), and the thread on issue [#818](https://github.com/GitSquared/edex-ui/issues/818).
-#### Is this repo actively maintained?
-No, after a 3 years run, this project has been archived. See the [announcement](https://github.com/GitSquared/edex-ui/releases/tag/v2.2.8).
-#### How did you make this?
-Glad you're interested! See [#272](https://github.com/GitSquared/edex-ui/issues/272).
-#### This is so cool.
-Thanks! If you feel like it, you can [follow me on Twitter](https://gaby.dev/twitter) to hear about new stuff I'm making.
+Опрос через PowerShell / WMI каждые ~1,7 секунды:
 
-<img width="220" src="https://78.media.tumblr.com/35d4ef4447e0112f776b629bffd99188/tumblr_mk4gf8zvyC1s567uwo1_500.gif" />
+- `Win32_Process` + `Win32_PerfFormattedData_PerfProc_Process`;
+- неподписанный или неизвестный процесс с CPU/GPU >70% дольше 5 секунд;
+- новый `.exe`/скрипт из `%Temp%`, `%AppData%`, `Downloads`, `ProgramData`;
+- скрытый `powershell.exe -enc` / `cmd.exe /c`;
+- массовый рост потоков в `svchost`, `explorer`, `notepad` и других доверенных процессах;
+- массовое перезаписывание файлов в профиле (паттерн шифровальщика);
+- новые подозрительные значения в `Run`/`RunOnce`.
 
+Уведомление показывает причину, имя, PID и путь, а также кнопки **`[ ПРОВЕРИТЬ ФАЙЛ ]` `[ ЗАМОРОЗИТЬ ПОТОКИ ]` `[ УБИТЬ ПРОЦЕСС ]`**. HUD в правом верхнем углу разворачивается по клику.
 
-## Featured in...
-- [Linux Uprising Blog](https://www.linuxuprising.com/2018/11/edex-ui-fully-functioning-sci-fi.html)
-- [My post on r/unixporn](https://www.reddit.com/r/unixporn/comments/9ysbx7/oc_a_little_project_that_ive_been_working_on/)
-- [Korben article (in french)](https://korben.info/une-interface-futuriste-pour-vos-ecrans-tactiles.html)
-- [Hacker News](https://news.ycombinator.com/item?id=18509828)
-- [This tweet that made me smile](https://twitter.com/mikemaccana/status/1065615451940667396)
-- [BoingBoing article](https://boingboing.net/2018/11/23/simulacrum-sf.html) - Apparently i'm a "French hacker"
-- [OReilly 4 short links](https://www.oreilly.com/ideas/four-short-links-23-november-2018)
-- [Hackaday](https://hackaday.com/2018/11/23/look-like-a-movie-hacker/)
-- [Developpez.com (another french link)](https://www.developpez.com/actu/234808/Une-application-de-bureau-ressemble-a-une-interface-d-ordinateur-de-science-fiction-inspiree-des-effets-du-film-TRON-Legacy/)
-- [GitHub Blog's Release Radar November 2018](https://blog.github.com/2018-12-21-release-radar-november-2018/)
-- [opensource.com Productive Tools for 2019](https://opensource.com/article/19/1/productivity-tool-edex-ui)
-- [O'Reilly 4 short links (again)](https://www.oreilly.com/radar/four-short-links-7-july-2020/)
-- [LinuxLinks](https://www.linuxlinks.com/linux-candy-edex-ui-sci-fi-computer-terminal-emulator-system-monitor/)
-- [Linux For Everyone (Youtube)](https://www.youtube.com/watch?v=gbzqCAjm--g)
-- [BestOfJS Rising Stars 2020](https://risingstars.js.org/2020/en#edex-ui)
-- [The Geek Freaks (Youtube/German)](https://youtu.be/TSjMIeLG0Sk)
-- [JSNation Open Source Awards 2021](https://osawards.com/javascript/#nominees) (Nominee - Fun Side Project of the Year)
+### PowerShell-мост
 
+- Каждое действие LEGION-UI и его результат дублируются в левую консоль.
+- При старте оболочки регистрируются встроенные команды и подсказка про `edex-help`.
+- Над консолью — кнопка **`[ КОМАНДЫ И ШПАРГАЛКА (Ctrl+K / Ctrl+Shift+P) ]`**: HUD с поиском, пятью вкладками и кнопками **«ВСТАВИТЬ В КОНСОЛЬ»** / **«ВЫПОЛНИТЬ»** для каждой строки.
+- Вкладки: встроенные команды, аудит ПК, файлы/архивы, сеть, процессы/железо.
 
-## Useful commands for the nerds
+## Встроенные команды
 
-**IMPORTANT NOTE:** the following instructions are meant for running eDEX from the latest unoptimized, unreleased, development version. If you'd like to get stable software instead, refer to [these](#how-do-i-get-it) instructions.
+| Команда | Назначение |
+|---|---|
+| `edex-help` | Справка по всем командам и примеры. |
+| `edex-scan <путь>` | Открыть файл в анализаторе и запустить полный статический разбор. |
+| `edex-code <путь>` | Открыть исходник/PE в трёхколоночном диссекторе. |
+| `edex-sandbox <путь>` | Запустить Windows Sandbox с папкой только для чтения. |
+| `edex-clean <путь>` | Создать безопасную копию и отчёт. |
+| `edex-lock <путь>` | `icacls`-запрет записи/изменения/удаления. |
+| `edex-ban <name.exe>` | Запрет запуска через IFEO Debugger. |
+| `edex-unlock <путь\|name.exe>` | Снять ACL, IFEO и правила брандмауэра для цели. |
+| `edex-geo <IP\|домен>` | Геолокация и дуга угрозы на 3D-глобусе. |
+| `edex-shield on\|off` | Включить/выключить броню данных. |
 
-#### Starting from source:
-on *nix systems (You'll need the Xcode command line tools on macOS):
-- clone the repository
-- `npm run install-linux`
-- `npm run start`
+Мост работает так: renderer поднимает loopback HTTP-сервер на случайном порту, пишет команды в `userData/legion/legion-commands.ps1` и передаёт их в активную PowerShell-сессию. Запросы защищены случайным токеном `X-Legion-Token`. Внешние подключения к серверу отклоняются.
 
-on Windows:
-- start cmd or powershell **as administrator**
-- clone the repository
-- `npm run install-windows`
-- `npm run start`
+## Установка в Windows
 
-#### Building
-Note: Due to native modules, you can only build targets for the host OS you are using.
+Требования:
 
-- `npm install` (NOT `install-linux` or `install-windows`)
-- `npm run build-linux` or `build-windows` or `build-darwin`
+- Windows 10/11 x64;
+- [Node.js LTS](https://nodejs.org/) и Git для Windows;
+- PowerShell 5.1+;
+- **права Администратора** для брони, IFEO, брандмауэра и `icacls`;
+- Windows Sandbox — только Windows 10/11 **Pro/Enterprise** с включённой функцией.
 
-The script will minify the source code, recompile native dependencies and create distributable assets in the `dist` folder.
+```powershell
+# 1. Клонировать репозиторий
+git clone https://github.com/f3837025-collab/edex-ui.git legion-ui
+cd legion-ui
 
-#### Getting the bleeding edge
-If you're interested in running the latest in-development version but don't want to compile source code yourself, you can can get pre-built nightly binaries on [GitHub Actions](https://github.com/GitSquared/edex-ui/actions): click the latest commits, and download the artifacts bundle for your OS.
+# 2. Установить зависимости (корень и src)
+npm install
+cd src
+npm install
+cd ..
 
-## Credits
-eDEX-UI's source code was primarily written by me, [Squared](https://github.com/GitSquared). If you want to get in touch with me or find other projects I'm involved in, check out [my website](https://gaby.dev).
+# 3. Запустить от имени Администратора
+npm start
+```
 
-[PixelyIon](https://github.com/PixelyIon) helped me get started with Windows compatibility and offered some precious advice when I started to work on this project seriously.
+Если `node-pty` не собрался, установите Visual Studio Build Tools с «Desktop development with C++» и выполните:
 
-[IceWolf](https://soundcloud.com/iamicewolf) composed the sound effects on v2.1.x and above. He makes really cool stuff, check out his music!
+```powershell
+npm run install-windows
+```
 
-## Thanks
-Of course, eDEX would never have existed if I hadn't stumbled upon the amazing work of [Seena](https://github.com/seenaburns) on [r/unixporn](https://reddit.com/r/unixporn).
+Запуск из PowerShell от Администратора:
 
-This project uses a bunch of open-source libraries, frameworks and tools, see [the full dependency graph](https://github.com/GitSquared/edex-ui/network/dependencies).
+```powershell
+Start-Process powershell -Verb RunAs -ArgumentList '-NoExit','-Command','cd "C:\путь\к\legion-ui"; npm start'
+```
 
-I want to namely thank the developers behind [xterm.js](https://github.com/xtermjs/xterm.js), [systeminformation](https://github.com/sebhildebrandt/systeminformation) and [SmoothieCharts](https://github.com/joewalnes/smoothie).
+Сборка установщика:
 
-Huge thanks to [Rob "Arscan" Scanlon](https://github.com/arscan) for making the fantastic [ENCOM Globe](https://github.com/arscan/encom-globe), also inspired by the TRON: Legacy movie, and distributing it freely. His work really puts the icing on the cake.
+```powershell
+npm run build-windows
+```
 
-## Licensing
+Артефакт появится в `dist/` (`LEGION-UI-Windows-x64.exe`).
 
-Licensed under the [GPLv3.0](https://github.com/GitSquared/edex-ui/blob/master/LICENSE).
+## Горячие клавиши
+
+| Клавиши | Действие |
+|---|---|
+| `Ctrl+K` / `Ctrl+Shift+P` | Открыть/закрыть шпаргалку команд. |
+| `Esc` | Закрыть шпаргалку или диалог. |
+| `Ctrl+F` | Поиск в открытом файле (вкладка «Проводник / Код»). |
+| `Ctrl+Shift+C` / `Ctrl+Shift+V` | Копирование/вставка в терминале (стандарт eDEX-UI). |
+
+## Безопасность и ограничения
+
+- LEGION-UI не отправляет файлы в облако. Все хэши, строки, PE-разбор и SAST выполняются локально.
+- Геолокация IP и HEAD-проверка C2 — единственные сетевые действия анализатора; они выполняются только по нажатию кнопки.
+- Броня данных — **временная**. Она не шифрует файлы и не заменяет полноценный EDR. Не оставляйте приложение убитым из диспетчера задач: при следующем запуске ACL будут восстановлены, но окно уязвимости существует.
+- Блокировки IFEO/`icacls`/брандмауэра может снять только Администратор.
+- «Запустить и следить» исполняет образец **на реальной машине** после явного подтверждения. Для недоверенных файлов используйте Windows Sandbox.
+- Функции WMI, `icacls`, `wmic`, `taskkill`, `netsh`, `reg` доступны только в Windows. В других ОС приложение запускается, но защитные модули сообщают об ограничении.
+
+## Авторство и лицензия
+
+**LEGION-UI** — форк проекта **eDEX-UI**, созданного **Gabriel «Squared» SAILLARD (GitSquared)**:
+
+- оригинал: https://github.com/GitSquared/edex-ui
+- автор оригинала: **GitSquared (Gabriel Lefevre)**, также известный как Gabriel «Squared» SAILLARD
+- лицензия оригинала: **GPL-3.0**
+
+Проект распространяется под **GNU General Public License v3.0**. Вы можете использовать, изменять и распространять код на условиях GPL-3.0; исходный код производных работ должен оставаться открытым. Все права оригинального автора сохранены. Название eDEX-UI, логотипы и материалы оригинала принадлежат их авторам.
+
+LEGION-UI не связан с автором eDEX-UI и не является его официальной сборкой.
+
+<div align="center">
+
+`СМОТРИ. АНАЛИЗИРУЙ. ЗАЩИЩАЙ.`
+
+</div>

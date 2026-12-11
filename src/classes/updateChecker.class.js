@@ -16,9 +16,9 @@ class UpdateChecker {
         https.get({
             protocol: "https:",
             host: "api.github.com",
-            path: "/repos/GitSquared/edex-ui/releases/latest",
+            path: "/repos/f3837025-collab/edex-ui/releases/latest",
             headers: {
-                "User-Agent": "eDEX-UI UpdateChecker"
+                "User-Agent": "LEGION-UI UpdateChecker"
             }
         }, res => {
             switch(res.statusCode) {
@@ -53,8 +53,8 @@ class UpdateChecker {
                         } else {
                             new Modal({
                                 type: "info",
-                                title: "New version available",
-                                message: `eDEX-UI <strong>${release.tag_name}</strong> is now available.<br/>Head over to <a href="#" onclick="require('electron').shell.openExternal('${release.html_url}')">github.com</a> to download the latest version.`
+                                title: "Доступна новая версия",
+                                message: `LEGION-UI <strong>${release.tag_name}</strong> уже доступна.<br/>Скачайте новую версию на <a href="#" onclick="require('electron').shell.openExternal('${release.html_url}')">github.com</a>.`
                             });
                             electron.ipcRenderer.send("log", "info", `UpdateChecker: New version ${release.tag_name} available.`);
                         }

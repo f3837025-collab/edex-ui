@@ -1,5 +1,5 @@
 /**
- * eDEX-UI — central 3D world map module.
+ * LEGION-UI — central 3D world map module.
  *
  * Replaces the old ENCOM Globe with a CesiumJS viewer:
  *  - free dark vector / HD satellite base layers (no Cesium ion token required)
@@ -71,6 +71,7 @@ class LocationGlobe {
         this._pinnedIp = null;
         this._ipMarker = null;
         this._searchMarker = null;
+        this.threatEntities = [];
 
         this._aircraft = new Map();
         this._airScratch = null;
@@ -400,7 +401,7 @@ class LocationGlobe {
         if (this._destroyed) return;
 
         if (!this.Cesium) {
-            this._fatal("Библиотека CesiumJS не загружена. Установите зависимости командой «npm install» в каталоге src и перезапустите eDEX-UI.");
+            this._fatal("Библиотека CesiumJS не загружена. Установите зависимости командой «npm install» в каталоге src и перезапустите LEGION-UI.");
             return;
         }
 
@@ -2003,7 +2004,7 @@ class LocationGlobe {
                 path: parsed.pathname + parsed.search,
                 method: options.method || "GET",
                 headers: Object.assign({
-                    "User-Agent": "eDEX-UI-worldmap/2.2.8 (+https://github.com/GitSquared/edex-ui)",
+                    "User-Agent": "LEGION-UI-worldmap/2.2.8 (+https://github.com/GitSquared/edex-ui)",
                     "Accept": "application/json, text/plain, image/png, */*"
                 }, options.headers || {})
             }, response => {
@@ -2080,6 +2081,111 @@ class LocationGlobe {
             }
             return JSON.parse(response.body.toString("utf8"));
         });
+    }
+
+    /* ============================================================
+     * Threat arcs (LEGION-UI analyzer / OSINT)
+     * ============================================================ */
+
+    showThreatArc(lat, lon, meta) {
+        if (!this.viewer || !this.Cesium) return false;
+        lat = Number(lat);
+        lon = Number(lon);
+        if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return false;
+        const Cesium = this.Cesium;
+        const info = meta || {};
+        const danger = Cesium.Color.fromCssColorString("#ff2a5f");
+        const label = String(info.label || info.ip || "УГРОЗА").slice(0, 64);
+
+        const point = this.viewer.entities.add({
+            position: Cesium.Cartesian3.fromDegrees(lon, lat, 0),
+            point: {
+                pixelSize: 10,
+                color: danger.withAlpha(0.95),
+                outlineColor: danger.withAlpha(0.35),
+                outlineWidth: 8,
+                disableDepthTestDistance: Number.POSITIVE_INFINITY
+            },
+            label: {
+                text: "УГРОЗА · " + label + (info.country ? " · " + info.country : ""),
+                font: "12px monospace",
+                style: Cesium.LabelStyle.FILL,
+                fillColor: danger,
+                outlineColor: this.backgroundColor.clone().withAlpha(0.9),
+                outlineWidth: 3,
+                showBackground: true,
+                backgroundColor: this.backgroundColor.clone().withAlpha(0.6),
+                backgroundPadding: new Cesium.Cartesian2(6, 4),
+                pixelOffset: new Cesium.Cartesian2(0, -26),
+                horizontalOrigin: Cesium.HorizontalOrigin.CENTER,
+                verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
+                disableDepthTestDistance: Number.POSITIVE_INFINITY,
+                distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 18000000)
+            }
+        });
+        this.threatEntities.push(point);
+
+        const origin = this.lastgeo;
+        const hasOrigin = origin && isFinite(Number(origin.latitude)) && isFinite(Number(origin.longitude));
+        if (hasOrigin) {
+            const lat0 = Number(origin.latitude);
+            const lon0 = Number(origin.longitude);
+            const distance = Cesium.Cartesian3.distance(
+                Cesium.Cartesian3.fromDegrees(lon0, lat0, 0),
+                Cesium.Cartesian3.fromDegrees(lon, lat, 0)
+            );
+            if (distance > 2000) {
+                const steps = 64;
+                const positions = [];
+                for (let i = 0; i <= steps; i++) {
+                    const t = i / steps;
+                    const ilat = lat0 + (lat - lat0) * t;
+                    let ilon = lon0 + (lon - lon0) * t;
+                    if (Math.abs(lon - lon0) > 180) {
+                        ilon = lon0 + ((((lon - lon0) % 360) + 540) % 360 - 180) * t;
+                    }
+                    const altitude = Math.sin(Math.PI * t) * Math.min(2600000, distance * 0.35);
+                    positions.push(Cesium.Cartesian3.fromDegrees(ilon, ilat, altitude));
+                }
+                const arc = this.viewer.entities.add({
+                    polyline: {
+                        positions,
+                        width: 2.4,
+                        arcType: Cesium.ArcType.NONE,
+                        material: new Cesium.PolylineGlowMaterialProperty({
+                            glowPower: 0.22,
+                            taperPower: 0.7,
+                            color: danger.withAlpha(0.9)
+                        })
+                    }
+                });
+                this.threatEntities.push(arc);
+            }
+        }
+
+        while (this.threatEntities.length > 12) {
+            const old = this.threatEntities.shift();
+            try { this.viewer.entities.remove(old); } catch (e) {}
+        }
+        setTimeout(() => {
+            try {
+                this.threatEntities = this.threatEntities.filter(e => e !== point);
+                this.viewer.entities.remove(point);
+            } catch (e) {}
+        }, 90000);
+
+        try {
+            this._flyTo(lat, lon, 2400000, { pitch: -55, duration: 2.4 });
+        } catch (e) {}
+        return true;
+    }
+
+    clearThreats() {
+        if (!this.viewer) return;
+        this.threatEntities.forEach(e => {
+            try { this.viewer.entities.remove(e); } catch (err) {}
+        });
+        this.threatEntities = [];
     }
 
     /* ============================================================

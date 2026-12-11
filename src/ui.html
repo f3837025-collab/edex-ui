@@ -6,7 +6,7 @@
              USGS, OpenSky) and CesiumJS spawns its geometry workers from blob/file URLs. -->
         <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: data: blob: https: http:; script-src 'self' file: 'unsafe-inline' 'unsafe-eval' blob: https: http:; worker-src 'self' file: blob: http:; child-src 'self' file: blob: http:; img-src 'self' file: data: blob: https: http:; style-src 'self' file: 'unsafe-inline'; font-src 'self' file: data:; media-src 'self' file: data: blob:; connect-src 'self' file: blob: data: ws: wss: https: http: http://127.0.0.1:*;">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>eDEX-UI</title>
+        <title>LEGION-UI</title>
 
         <!-- Load dependency css -->
         <link rel="stylesheet" href="node_modules/augmented-ui/augmented.css" />
@@ -29,6 +29,7 @@
         <link rel="stylesheet" href="assets/css/mod_netstat.css" />
         <link rel="stylesheet" href="assets/css/mod_conninfo.css" />
         <link rel="stylesheet" href="assets/css/mod_globe.css" />
+        <link rel="stylesheet" href="assets/css/legion.css" />
         <link rel="stylesheet" href="assets/css/mod_ramwatcher.css" />
         <link rel="stylesheet" href="assets/css/mod_toplist.css" />
         <link rel="stylesheet" href="assets/css/mod_fuzzyFinder.css" />
@@ -69,6 +70,21 @@
         <script src="classes/netstat.class.js"></script>
         <script src="classes/conninfo.class.js"></script>
         <script src="classes/locationGlobe.class.js"></script>
+        <!-- LEGION-UI: Prism (local dependency, no CDN) -->
+        <script src="node_modules/prismjs/prism.js"></script>
+        <script src="node_modules/prismjs/components/prism-python.min.js"></script>
+        <script src="node_modules/prismjs/components/prism-powershell.min.js"></script>
+        <script src="node_modules/prismjs/components/prism-json.min.js"></script>
+        <script src="node_modules/prismjs/components/prism-csharp.min.js"></script>
+        <script src="node_modules/prismjs/components/prism-cpp.min.js"></script>
+        <script src="node_modules/prismjs/components/prism-batch.min.js"></script>
+        <!-- LEGION-UI: defense station -->
+        <script src="classes/legionCore.class.js"></script>
+        <script src="classes/legionRadar.class.js"></script>
+        <script src="classes/legionSelfDefense.class.js"></script>
+        <script src="classes/legionAnalyzer.class.js"></script>
+        <script src="classes/legionCodeExplorer.class.js"></script>
+        <script src="classes/legionCommandDeck.class.js"></script>
         <script src="classes/ramwatcher.class.js"></script>
         <script src="classes/toplist.class.js"></script>
         <script src="classes/fuzzyFinder.class.js"></script>

@@ -3,7 +3,7 @@ const {app, BrowserWindow, dialog, shell} = require("electron");
 
 process.on("uncaughtException", e => {
     signale.fatal(e);
-    dialog.showErrorBox("eDEX-UI crashed", e.message || "Cannot retrieve error message.");
+    dialog.showErrorBox("LEGION-UI: критическая ошибка", e.message || "Не удалось получить текст ошибки.");
     if (tty) {
         tty.close();
     }
@@ -17,13 +17,13 @@ process.on("uncaughtException", e => {
     process.exit(1);
 });
 
-signale.start(`Starting eDEX-UI v${app.getVersion()}`);
+signale.start(`Starting LEGION-UI v${app.getVersion()}`);
 signale.info(`With Node ${process.versions.node} and Electron ${process.versions.electron}`);
 signale.info(`Renderer is Chrome ${process.versions.chrome}`);
 
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
-    signale.fatal("Error: Another instance of eDEX is already running. Cannot proceed.");
+    signale.fatal("Error: Another instance of LEGION-UI is already running. Cannot proceed.");
     app.exit(1);
 }
 
@@ -37,10 +37,15 @@ const url = require("url");
 const fs = require("fs");
 const which = require("which");
 const Terminal = require("./classes/terminal.class.js").Terminal;
+const legionDefense = require("./_legion_defense.js");
 
 ipc.on("log", (e, type, content) => {
     signale[type](content);
 });
+
+// LEGION-UI data armor, High priority and the detached watchdog.
+// The module restores stale ACLs before the window opens.
+legionDefense.init({app, signale, ipc});
 
 var win, tty, extraTtys, cesiumAssetServer;
 const settingsFile = path.join(electron.app.getPath("userData"), "settings.json");
@@ -267,7 +272,7 @@ function createWindow(settings, cesiumPort) {
     let {x, y, width, height} = display.bounds;
     width++; height++;
     win = new BrowserWindow({
-        title: "eDEX-UI",
+        title: "LEGION-UI",
         x,
         y,
         width,
@@ -326,7 +331,7 @@ app.on('ready', async () => {
     Object.assign(cleanEnv, {
         TERM: "xterm-256color",
         COLORTERM: "truecolor",
-        TERM_PROGRAM: "eDEX-UI",
+        TERM_PROGRAM: "LEGION-UI",
         TERM_PROGRAM_VERSION: app.getVersion()
     }, settings.env);
 
@@ -456,15 +461,24 @@ app.on('window-all-closed', () => {
 });
 
 app.on('before-quit', () => {
+    // Always restore temporary ACLs before the process can disappear.
+    try {
+        legionDefense.stopWatchdog();
+        legionDefense.restoreArmorSync();
+    } catch (e) {
+        signale.error("LEGION armor restore failed:", e);
+    }
     if (cesiumAssetServer) {
         cesiumAssetServer.close();
         cesiumAssetServer = null;
     }
-    tty.close();
-    Object.keys(extraTtys).forEach(key => {
-        if (extraTtys[key] !== null) {
-            extraTtys[key].close();
-        }
-    });
+    if (tty) tty.close();
+    if (extraTtys) {
+        Object.keys(extraTtys).forEach(key => {
+            if (extraTtys[key] !== null) {
+                extraTtys[key].close();
+            }
+        });
+    }
     signale.complete("Shutting down...");
 });
