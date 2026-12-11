@@ -1,16 +1,18 @@
 section#filesystem {
     position: relative;
-    top: -0.925vh;
-    width: 43vw;
-    height: 30vh;
-    margin-right: 0.5vw;
+    top: 0;
+    flex: 0 0 21vw;
+    width: 21vw;
+    height: 100%;
+    margin-right: 0;
+    overflow: hidden;
 
     opacity: 0;
     transition: opacity .5s cubic-bezier(0.4, 0, 1, 1);
 }
 
 section#filesystem > h3.title {
-    width: 43vw;
+    width: 20vw;
     padding-right: 0;
 }
 
@@ -28,20 +30,20 @@ div#fs_disp_container {
     position: relative;
     left: .35vw;
     top: 1.5vh;
-    height: 25.5vh;
-    width: 43vw;
+    height: calc(100% - 3.5vh);
+    width: 100%;
     overflow: auto;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(8.5vh, 1fr));
-    grid-auto-rows: 8.5vh;
-    grid-gap: 1vh;
+    grid-template-columns: repeat(auto-fill, minmax(6vh, 1fr));
+    grid-auto-rows: 6vh;
+    grid-gap: .7vh;
     box-sizing: border-box;
 }
 
 div#fs_disp_container > * {
     overflow: hidden;
-    width: 8.5vh;
-    height: 8.5vh;
+    width: 6vh;
+    height: 6vh;
     text-align: center;
     display: flex;
     flex-direction: column;
@@ -77,7 +79,7 @@ section#filesystem.hideDotfiles > div#fs_disp_container > *.hidden {
 }
 
 div#fs_disp_container > * > svg {
-    width: 5vh;
+    width: 3.6vh;
 }
 
 /* Add padding around non-edex icons */
@@ -87,7 +89,7 @@ div#fs_disp_container > * > svg:not([viewBox="0 0 24 24"]) {
 }
 
 div#fs_disp_container > * > h3 {
-    font-size: 1.3vh;
+    font-size: 1.05vh;
     max-width: 100%;
     max-height: 30%;
     margin: 0px;

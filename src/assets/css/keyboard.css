@@ -4,7 +4,9 @@ section#keyboard {
     align-items: center;
     width: 55.5vw;
     position: relative;
-    top: -0.925vh;
+    top: -0.4vh;
+    /* The keyboard is scaled down to leave room for the central world map */
+    zoom: 0.66;
 }
 
 section#keyboard[data-password-mode="true"] {

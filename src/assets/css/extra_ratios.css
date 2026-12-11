@@ -1,36 +1,25 @@
 /* Support for other screen ratios than 16:9 */
+
 @media (aspect-ratio: 16/10) {
-    section#filesystem > h3.title {
-        width: 43.5vw;
-    }
-
-    div.keyboard_key {
-        height: 2.5vw;
-        min-width: 2.5vw;
-    }
-    div.keyboard_row:last-child {
-        left: 0.8vh;
-    }
-    div.keyboard_row:last-child div {
-        white-space: nowrap;
-    }
-    div.keyboard_row:last-child div:first-child {
-        width: 6.5vh;
-        min-width: 6.5vh;
-    }
-    div.keyboard_row:last-child div#keyboard_spacebar {
-        width: 45vh;
-        min-width: 45vh;
-    }
-    div.keyboard_row#row_2 > div.keyboard_enter {
-        top: -0.9vh;
-        right: -0.9vh;
-    }
-
     /* See #317 */
     section.mod_column {
-        width: 17.5%;
+        width: 17.5vw;
+        height: 70vh;
+        max-height: 70vh;
     }
+
+    div#ui_center {
+        width: 55vw;
+    }
+
+    section#mod_map {
+        height: 46vh;
+    }
+
+    div#ui_center_bottom {
+        height: 23vh;
+    }
+
     div#mod_toplist i {
         font-size: 1.10vh;
     }
@@ -51,20 +40,6 @@
 }
 
 @media (aspect-ratio: 64/27) { /* Commercial name of 64/27 ratio is 21:9 */
-    div.keyboard_row#row_1 > div.keyboard_enter {
-        height: 2.1vw;
-        margin-top: 0.2vh;
-    }
-    div.keyboard_row#row_2 > div.keyboard_enter {
-        height: 6vh;
-    }
-    div.keyboard_key#keyboard_spacebar {
-        width: 60vh;
-    }
-    div.keyboard_row#row_space {
-        left: 1.6vw;
-    }
-
     div#mod_cpuinfo > div > div {
         width: 94%;
     }
@@ -77,12 +52,26 @@
         width: 100%;
     }
 
-    div#mod_globe canvas {
-        width: 85%;
-    }
-
     div#mod_conninfo canvas {
         height: 8vh;
+    }
+
+    section.mod_column {
+        width: 16vw;
+        height: 70vh;
+        max-height: 70vh;
+    }
+
+    div#ui_center {
+        width: 57vw;
+    }
+
+    section#mod_map {
+        height: 46vh;
+    }
+
+    div#ui_center_bottom {
+        height: 23vh;
     }
 }
 
@@ -91,27 +80,22 @@
         display: none;
     }
 
-    div.keyboard_row#row_1 > div.keyboard_enter {
-        height: 4.9vh;
-        left: 0.1vh
+    section.mod_column {
+        width: 18vw;
+        height: 68vh;
+        max-height: 68vh;
     }
-    section#keyboard div.keyboard_key {
-        margin: 0vh 1vh;
+
+    div#ui_center {
+        width: 53vw;
     }
-    section#keyboard div.keyboard_key#keyboard_spacebar {
-        min-width: 36vw;
-        width: 36vw;
+
+    section#mod_map {
+        height: 42vh;
     }
-    div.keyboard_key > *:not(h1) {
-        font-size: 1.2vh;
-    }
-    div.keyboard_key > h2 {
-        top: 0.1vh;
-        left: 0.1vh;
-    }
-    div.keyboard_key > h3 {
-        bottom: 0.1vh;
-        right: 0.1vh;
+
+    div#ui_center_bottom {
+        height: 25vh;
     }
 
     div#mod_clock h1 > * {
@@ -177,19 +161,6 @@
         align-items: center;
     }
 
-    div#mod_globe_innercontainer > h1 > i {
-        opacity: 0
-    }
-    div#mod_globe_innercontainer > h2 {
-        font-size: 0.9vh;
-        color: rgba(0,0,0,0);
-    }
-    div#mod_globe_innercontainer > h2 > i {
-        font-size: 1.1vh;
-        color: rgb(var(--color_r), var(--color_g), var(--color_b));
-        text-align: left;
-    }
-
     div#mod_conninfo_innercontainer > h1 > i {
         opacity: 0;
     }
@@ -201,5 +172,20 @@
         font-size: 1.1vh;
         color: rgb(var(--color_r), var(--color_g), var(--color_b));
         text-align: left;
+    }
+
+    div#mod_globe_hint {
+        display: none;
+    }
+    div#mod_globe_coords {
+        gap: 0.2vh 0.6vw;
+    }
+    div#mod_globe_layers > button {
+        font-size: 0.85vh;
+        padding: 0.35vh 0.45vh;
+    }
+    div#mod_globe_searchblock {
+        width: 30vw;
+        min-width: 25vw;
     }
 }

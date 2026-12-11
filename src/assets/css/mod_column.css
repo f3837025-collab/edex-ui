@@ -1,9 +1,10 @@
 section.mod_column {
-    width: 17%;
+    width: 17vw;
     top: 2.5vh;
+    height: 72vh;
     min-height: 10%;
-    max-height: 96%;
-    padding: 1.39vh;
+    max-height: 72vh;
+    padding: 1.39vh 1vh;
     padding-bottom: 0vh;
     box-sizing: border-box;
     position: absolute;
@@ -21,7 +22,7 @@ section.mod_column.activated {
 
 section.mod_column > h3.title {
     top: 0.74vh;
-    width: 14.8%;
+    width: 16vw;
 }
 
 section.mod_column > div {

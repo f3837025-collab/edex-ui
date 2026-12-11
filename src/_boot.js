@@ -42,7 +42,7 @@ ipc.on("log", (e, type, content) => {
     signale[type](content);
 });
 
-var win, tty, extraTtys;
+var win, tty, extraTtys, cesiumAssetServer;
 const settingsFile = path.join(electron.app.getPath("userData"), "settings.json");
 const shortcutsFile = path.join(electron.app.getPath("userData"), "shortcuts.json");
 const lastWindowStateFile = path.join(electron.app.getPath("userData"), "lastWindowState.json");
@@ -62,6 +62,9 @@ if (process.env.https_proxy) delete process.env.https_proxy;
 app.commandLine.appendSwitch("ignore-gpu-blocklist");
 app.commandLine.appendSwitch("enable-gpu-rasterization");
 app.commandLine.appendSwitch("enable-video-decode");
+// CesiumJS loads its geometry workers and assets from the local file:// bundle.
+// The map itself stays fully usable without this, but terrain/worker tiling needs it.
+app.commandLine.appendSwitch("allow-file-access-from-files");
 
 // Fix userData folder not setup on Windows
 try {
@@ -92,6 +95,7 @@ if (!fs.existsSync(settingsFile)) {
         excludeThreadsFromToplist: true,
         hideDotfiles: false,
         fsListView: false,
+        cesiumIonToken: "",
         experimentalGlobeFeatures: false,
         experimentalFeatures: false
     }, "", 4));
@@ -108,6 +112,7 @@ if (!fs.existsSync(shortcutsFile)) {
         { type: "app", trigger: "Ctrl+Shift+S", action: "SETTINGS", enabled: true },
         { type: "app", trigger: "Ctrl+Shift+K", action: "SHORTCUTS", enabled: true },
         { type: "app", trigger: "Ctrl+Shift+F", action: "FUZZY_SEARCH", enabled: true },
+        { type: "app", trigger: "Ctrl+Shift+M", action: "MAP_SEARCH", enabled: true },
         { type: "app", trigger: "Ctrl+Shift+L", action: "FS_LIST_VIEW", enabled: true },
         { type: "app", trigger: "Ctrl+Shift+H", action: "FS_DOTFILES", enabled: true },
         { type: "app", trigger: "Ctrl+Shift+P", action: "KB_PASSMODE", enabled: true },
@@ -166,7 +171,91 @@ if (typeof versionHistory[version] === "undefined") {
 }
 fs.writeFileSync(versionHistoryPath, JSON.stringify(versionHistory, 0, 2), {encoding:"utf-8"});
 
-function createWindow(settings) {
+// Serve the local CesiumJS bundle over a loopback HTTP server.
+// Cesium spawns Web Workers and fetches assets; a real HTTP origin is much more
+// reliable than file:// inside Electron/asar packages. The server is bound to
+// 127.0.0.1 on a random port and only exposes the Cesium "Build/Cesium" folder.
+function startCesiumAssetServer() {
+    return new Promise(resolve => {
+        try {
+            const cesiumRoot = path.join(__dirname, "node_modules", "cesium", "Build", "Cesium");
+            if (!fs.existsSync(cesiumRoot)) {
+                signale.warn("CesiumJS package not found, the 3D map will not start. Run npm install in src/.");
+                resolve(null);
+                return;
+            }
+
+            const mime = require("mime-types");
+            const http = require("http");
+
+            const server = http.createServer((req, res) => {
+                if (req.method !== "GET" && req.method !== "HEAD") {
+                    res.writeHead(405);
+                    res.end();
+                    return;
+                }
+
+                let requested;
+                try {
+                    requested = decodeURIComponent((req.url || "/").split("?")[0]);
+                } catch (e) {
+                    res.writeHead(400);
+                    res.end();
+                    return;
+                }
+
+                let relative = requested.replace(/^[/\\]+/, "");
+                let filePath = path.join(cesiumRoot, relative);
+                if (filePath !== cesiumRoot && !filePath.startsWith(cesiumRoot + path.sep)) {
+                    res.writeHead(403);
+                    res.end();
+                    return;
+                }
+
+                fs.stat(filePath, (err, stat) => {
+                    if (err || !stat.isFile()) {
+                        res.writeHead(404);
+                        res.end();
+                        return;
+                    }
+
+                    res.setHeader("Access-Control-Allow-Origin", "*");
+                    res.setHeader("Cache-Control", "public, max-age=31536000");
+                    res.setHeader("Content-Type", mime.lookup(filePath) || "application/octet-stream");
+                    res.setHeader("Content-Length", stat.size);
+
+                    if (req.method === "HEAD") {
+                        res.end();
+                        return;
+                    }
+
+                    let stream = fs.createReadStream(filePath);
+                    stream.on("error", () => {
+                        res.destroy();
+                    });
+                    stream.pipe(res);
+                });
+            });
+
+            server.on("error", e => {
+                signale.error("Cesium asset server error:", e);
+                resolve(null);
+            });
+
+            server.listen(0, "127.0.0.1", () => {
+                cesiumAssetServer = server;
+                let port = server.address().port;
+                signale.success(`CesiumJS assets served on 127.0.0.1:${port}`);
+                resolve(port);
+            });
+        } catch (e) {
+            signale.error("Could not start Cesium asset server:", e);
+            resolve(null);
+        }
+    });
+}
+
+function createWindow(settings, cesiumPort) {
     signale.info("Creating window...");
 
     let display;
@@ -206,7 +295,8 @@ function createWindow(settings) {
     win.loadURL(url.format({
         pathname: path.join(__dirname, 'ui.html'),
         protocol: 'file:',
-        slashes: true
+        slashes: true,
+        query: (cesiumPort ? { cesiumPort: String(cesiumPort) } : undefined)
     }));
 
     signale.complete("Frontend window created!");
@@ -271,7 +361,8 @@ app.on('ready', async () => {
     signale.pending("Starting multithreaded calls controller...");
     require("./_multithread.js");
 
-    createWindow(settings);
+    let cesiumPort = await startCesiumAssetServer();
+    createWindow(settings, cesiumPort);
 
     // Support for more terminals, used for creating tabs (currently limited to 4 extra terms)
     extraTtys = {};
@@ -365,6 +456,10 @@ app.on('window-all-closed', () => {
 });
 
 app.on('before-quit', () => {
+    if (cesiumAssetServer) {
+        cesiumAssetServer.close();
+        cesiumAssetServer = null;
+    }
     tty.close();
     Object.keys(extraTtys).forEach(key => {
         if (extraTtys[key] !== null) {

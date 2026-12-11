@@ -2,12 +2,15 @@
 <html>
     <head>
         <meta charset="utf-8" />
-        <meta http-equiv="Content-Security-Policy" content="default-src file: 'unsafe-inline'; img-src file: data:; media-src file:; connect-src ws: file:">
+        <!-- The map module talks to free HTTPS tile/data providers (CARTO, Esri, OSM/Nominatim,
+             USGS, OpenSky) and CesiumJS spawns its geometry workers from blob/file URLs. -->
+        <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: data: blob: https: http:; script-src 'self' file: 'unsafe-inline' 'unsafe-eval' blob: https: http:; worker-src 'self' file: blob: http:; child-src 'self' file: blob: http:; img-src 'self' file: data: blob: https: http:; style-src 'self' file: 'unsafe-inline'; font-src 'self' file: data:; media-src 'self' file: data: blob:; connect-src 'self' file: blob: data: ws: wss: https: http: http://127.0.0.1:*;">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>eDEX-UI</title>
 
         <!-- Load dependency css -->
         <link rel="stylesheet" href="node_modules/augmented-ui/augmented.css" />
+        <link rel="stylesheet" href="node_modules/cesium/Build/Cesium/Widgets/widgets.css" />
         <!-- Load main css -->
         <link rel="stylesheet" href="assets/css/main.css" />
         <link rel="stylesheet" href="assets/css/modal.css" />
@@ -35,6 +38,21 @@
 
         <!-- Load dependency js -->
         <script src="node_modules/pdfjs-dist/build/pdf.js"></script>
+        <!-- CesiumJS 3D globe engine (local package, no Ion token required for the base layers) -->
+        <script>
+            // Cesium is served from a loopback HTTP server started by the main process
+            // (fallback: local file path when the server could not be started).
+            (function () {
+                var port = null;
+                try {
+                    port = new URLSearchParams(window.location.search).get("cesiumPort");
+                } catch (e) {}
+                window.CESIUM_BASE_URL = port
+                    ? "http://127.0.0.1:" + port + "/"
+                    : "node_modules/cesium/Build/Cesium/";
+            })();
+        </script>
+        <script src="node_modules/cesium/Build/Cesium/Cesium.js"></script>
         <!-- Load main modules classes -->
         <script src="classes/modal.class.js"></script>
         <script src="classes/terminal.class.js"></script>

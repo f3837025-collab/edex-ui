@@ -1,93 +1,749 @@
-div#mod_globe {
-    border-top: 0.092vh solid rgba(var(--color_r), var(--color_g), var(--color_b), 0.3);
-    font-family: var(--font_main_light);
-    letter-spacing: 0.092vh;
-    padding: 0.645vh 0vh;
-    display: flex;
+/*
+ * eDEX-UI — central 3D world map (CesiumJS)
+ * The whole module is themed through the --color_r/--color_g/--color_b CSS variables
+ * injected by the theme loader, so switching themes re-skins the map and the HUD
+ * without any extra JavaScript.
+ */
+
+/* ============================================================
+ * Map panel
+ * ============================================================ */
+
+section#mod_map {
+    width: 100%;
+    height: 48vh;
+    padding: 0.6vh;
+    box-sizing: border-box;
+    position: relative;
+    background: var(--color_light_black);
+
+    --aug-border: 0.18vh;
+    --aug-border-bg: rgb(var(--color_r), var(--color_g), var(--color_b));
+    --aug-border-opacity: 0.5;
+    --aug-inset: 0.6vh;
+    --aug-inset-bg: var(--color_light_black);
 }
 
 div#mod_globe::before {
     content: "";
-    border-left: 0.092vh solid rgba(var(--color_r), var(--color_g), var(--color_b), 0.3);
-    align-self: flex-start;
-    position: relative;
-    left: -0.092vh;
-    top: -1.111vh;
-    height: 0.833vh;
+    position: absolute;
+    top: 0;
+    left: 2vh;
+    width: 6vh;
+    height: 0.18vh;
+    background: rgb(var(--color_r), var(--color_g), var(--color_b));
+    z-index: 30;
+    pointer-events: none;
 }
 
-div#mod_globe::after {
+div#mod_globe {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--color_light_black);
+    font-family: var(--font_main_light);
+    letter-spacing: 0.06vh;
+    cursor: default;
+}
+
+/* Cesium renders into this element */
+div#mod_globe_canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    background: var(--color_light_black);
+}
+
+div#mod_globe_canvas,
+div#mod_globe_canvas .cesium-viewer,
+div#mod_globe_canvas .cesium-viewer-cesiumWidgetContainer,
+div#mod_globe_canvas .cesium-widget,
+div#mod_globe_canvas canvas {
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+div#mod_globe_canvas .cesium-viewer,
+div#mod_globe_canvas .cesium-viewer-cesiumWidgetContainer,
+div#mod_globe_canvas .cesium-widget {
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: hidden;
+}
+
+div#mod_globe_canvas canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    outline: none;
+    touch-action: none;
+}
+
+div#mod_globe_canvas .cesium-widget-credits,
+div#mod_globe_canvas .cesium-viewer-bottom {
+    display: none;
+}
+
+/* Theme tint: colours the (grey) dark basemap with the active eDEX theme */
+div#mod_globe_tint {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    pointer-events: none;
+    background: rgb(var(--color_r), var(--color_g), var(--color_b));
+    mix-blend-mode: color;
+    opacity: 0.55;
+    transition: opacity .4s linear;
+}
+
+div#mod_globe[data-baselayer="sat"] div#mod_globe_tint {
+    opacity: 0.08;
+    mix-blend-mode: soft-light;
+}
+
+/* Subtle CRT scanlines over the map, matching the rest of the UI */
+div#mod_globe_scanlines {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0.18;
+    background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0) 0vh,
+        rgba(0, 0, 0, 0) 0.16vh,
+        rgba(0, 0, 0, 0.9) 0.16vh,
+        rgba(0, 0, 0, 0.9) 0.24vh
+    );
+}
+
+/* Vignette */
+div#mod_globe_vignette {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 4;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%);
+}
+
+/* ============================================================
+ * HUD
+ * ============================================================ */
+
+div#mod_globe_hud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    pointer-events: none;
+    font-family: var(--font_main_light);
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+}
+
+div#mod_globe_hud * {
+    box-sizing: border-box;
+}
+
+div#mod_globe_hud > div,
+div#mod_globe_hud > form,
+div#mod_globe_hud input,
+div#mod_globe_hud button,
+div#mod_globe_hud ul,
+div#mod_globe_hud li {
+    pointer-events: auto;
+}
+
+/* ---------- Top bar ---------- */
+
+div#mod_globe_topbar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1vw;
+    padding: 1.1vh 1vw;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.55) 65%, rgba(0, 0, 0, 0) 100%);
+    pointer-events: none !important;
+}
+
+div#mod_globe_titleblock {
+    min-width: 25%;
+    max-width: 46%;
+    pointer-events: none !important;
+}
+
+div#mod_globe h1 {
+    margin: 0;
+    font-family: var(--font_main);
+    font-weight: normal;
+    font-size: 1.75vh;
+    line-height: 1.8vh;
+    letter-spacing: 0.16vh;
+    white-space: nowrap;
+    text-shadow: 0 0 1.2vh rgba(var(--color_r), var(--color_g), var(--color_b), 0.55);
+}
+
+div#mod_globe h1 > i {
+    display: block;
+    font-style: normal;
+    font-size: 1.05vh;
+    letter-spacing: 0.22vh;
+    opacity: 0.55;
+    padding-top: 0.35vh;
+}
+
+div#mod_globe_coords {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4vh 1.1vw;
+    margin-top: 0.65vh;
+    font-size: 1.15vh;
+    letter-spacing: 0.08vh;
+}
+
+div#mod_globe_coords > span {
+    white-space: nowrap;
+    opacity: 0.9;
+}
+
+div#mod_globe_coords > span > b {
+    font-weight: normal;
+    opacity: 0.5;
+    padding-right: 0.35vh;
+}
+
+div#mod_globe_coords > span > em {
+    font-style: normal;
+    font-family: var(--font_mono), monospace;
+    font-size: 1.2vh;
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    text-shadow: 0 0 0.9vh rgba(var(--color_r), var(--color_g), var(--color_b), 0.6);
+}
+
+div#mod_globe_zoomscale {
+    margin-top: 0.5vh;
+    font-size: 1vh;
+    letter-spacing: 0.1vh;
+    opacity: 0.55;
+}
+
+div#mod_globe_zoomscale > em {
+    font-style: normal;
+    opacity: 1;
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+}
+
+/* ---------- Search ---------- */
+
+div#mod_globe_searchblock {
+    position: relative;
+    width: 27vw;
+    max-width: 44vh;
+    min-width: 24vw;
+    pointer-events: auto;
+}
+
+form#mod_globe_searchform {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    background: rgba(0, 0, 0, 0.72);
+    border: 0.1vh solid rgba(var(--color_r), var(--color_g), var(--color_b), 0.55);
+    box-shadow: 0 0 1.6vh rgba(var(--color_r), var(--color_g), var(--color_b), 0.12);
+    border-radius: 0.2vh;
+    transition: border-color .2s linear, box-shadow .2s linear;
+}
+
+form#mod_globe_searchform:focus-within {
+    border-color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    box-shadow: 0 0 2.4vh rgba(var(--color_r), var(--color_g), var(--color_b), 0.35);
+}
+
+input#mod_globe_searchinput {
+    flex: 1;
+    min-width: 0;
+    height: 3.1vh;
+    margin: 0;
+    padding: 0 0.8vh;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    font-family: var(--font_main_light);
+    font-size: 1.2vh;
+    letter-spacing: 0.06vh;
+    text-transform: uppercase;
+}
+
+input#mod_globe_searchinput::placeholder {
+    color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.45);
+    text-transform: uppercase;
+}
+
+input#mod_globe_searchinput::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+button#mod_globe_searchbutton {
+    flex: 0 0 auto;
+    margin: 0.3vh;
+    padding: 0 0.9vh;
+    background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.14);
+    border: 0.1vh solid rgba(var(--color_r), var(--color_g), var(--color_b), 0.5);
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    font-family: var(--font_main);
+    font-size: 1.1vh;
+    letter-spacing: 0.1vh;
+    cursor: pointer;
+    transition: background .15s linear, color .15s linear;
+}
+
+button#mod_globe_searchbutton:hover,
+button#mod_globe_searchbutton:active {
+    background: rgb(var(--color_r), var(--color_g), var(--color_b));
+    color: var(--color_light_black);
+}
+
+/* Search results dropdown */
+ul#mod_globe_results {
+    position: absolute;
+    top: calc(3.1vh + 0.5vh);
+    left: 0;
+    width: 100%;
+    max-height: 24vh;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: rgba(0, 0, 0, 0.9);
+    border: 0.1vh solid rgba(var(--color_r), var(--color_g), var(--color_b), 0.6);
+    border-top: none;
+    z-index: 60;
+    box-shadow: 0 0.6vh 2.4vh rgba(0, 0, 0, 0.65);
+    display: none;
+}
+
+ul#mod_globe_results.visible {
+    display: block;
+}
+
+ul#mod_globe_results > li {
+    margin: 0;
+    padding: 0.55vh 0.8vh;
+    border-bottom: 0.08vh solid rgba(var(--color_r), var(--color_g), var(--color_b), 0.18);
+    cursor: pointer;
+    font-size: 1.1vh;
+    line-height: 1.45vh;
+    color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.85);
+}
+
+ul#mod_globe_results > li:last-child {
+    border-bottom: none;
+}
+
+ul#mod_globe_results > li > h2 {
+    margin: 0;
+    font-family: var(--font_main);
+    font-weight: normal;
+    font-size: 1.15vh;
+    letter-spacing: 0.06vh;
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+ul#mod_globe_results > li > i {
+    display: block;
+    font-style: normal;
+    font-size: 0.95vh;
+    letter-spacing: 0.04vh;
+    opacity: 0.55;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-top: 0.15vh;
+}
+
+ul#mod_globe_results > li:hover,
+ul#mod_globe_results > li.selected {
+    background: rgba(var(--color_r), var(--color_g), var(--color_b), 0.16);
+}
+
+ul#mod_globe_results > li.search-pending,
+ul#mod_globe_results > li.search-error {
+    cursor: default;
+    opacity: 0.6;
+    font-style: italic;
+    text-align: center;
+}
+
+/* Selected place summary */
+div#mod_globe_summary {
+    display: none;
+    position: relative;
+    margin-top: 0.5vh;
+    padding: 0.55vh 0.8vh;
+    width: 100%;
+    background: rgba(0, 0, 0, 0.78);
+    border-left: 0.18vh solid rgb(var(--color_r), var(--color_g), var(--color_b));
+    font-size: 1.02vh;
+    line-height: 1.55vh;
+    letter-spacing: 0.04vh;
+    box-shadow: 0 0 1.6vh rgba(0, 0, 0, 0.4);
+    max-height: 12vh;
+    overflow: hidden;
+}
+
+div#mod_globe_summary.visible {
+    display: block;
+}
+
+div#mod_globe_summary > h2 {
+    margin: 0;
+    font-family: var(--font_main);
+    font-weight: normal;
+    font-size: 1.2vh;
+    letter-spacing: 0.08vh;
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+div#mod_globe_summary > p {
+    margin: 0;
+    padding-top: 0.25vh;
+    opacity: 0.75;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+div#mod_globe_summary > p > b {
+    font-weight: normal;
+    opacity: 0.55;
+    padding-right: 0.4vh;
+}
+
+div#mod_globe_summary > span {
+    display: inline-block;
+    margin-right: 0.8vw;
+    font-family: var(--font_mono), monospace;
+    font-size: 1.05vh;
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    opacity: 0.9;
+}
+
+button#mod_globe_summaryclose {
+    position: absolute;
+    top: 0.3vh;
+    right: 0.4vh;
+    background: transparent;
+    border: none;
+    color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.6);
+    font-family: var(--font_main);
+    font-size: 1.2vh;
+    cursor: pointer;
+}
+
+button#mod_globe_summaryclose:hover {
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+}
+
+/* ---------- Bottom bar ---------- */
+
+div#mod_globe_bottombar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1vw;
+    padding: 0.9vh 1vw;
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.5) 70%, rgba(0, 0, 0, 0) 100%);
+    pointer-events: none !important;
+}
+
+div#mod_globe_layers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45vh 0.35vw;
+    max-width: 52%;
+}
+
+div#mod_globe_layers > button {
+    position: relative;
+    margin: 0;
+    padding: 0.5vh 0.75vh;
+    background: rgba(0, 0, 0, 0.6);
+    border: 0.1vh solid rgba(var(--color_r), var(--color_g), var(--color_b), 0.4);
+    color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.8);
+    font-family: var(--font_main);
+    font-size: 1.02vh;
+    letter-spacing: 0.09vh;
+    white-space: nowrap;
+    cursor: pointer;
+    clip-path: polygon(0 0, calc(100% - 0.7vh) 0, 100% 0.7vh, 100% 100%, 0.7vh 100%, 0 calc(100% - 0.7vh));
+    transition: background .15s linear, color .15s linear, border-color .15s linear;
+}
+
+div#mod_globe_layers > button:hover {
+    border-color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+}
+
+div#mod_globe_layers > button.active {
+    background: rgb(var(--color_r), var(--color_g), var(--color_b));
+    border-color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    color: var(--color_light_black);
+    box-shadow: 0 0 1.4vh rgba(var(--color_r), var(--color_g), var(--color_b), 0.35);
+}
+
+div#mod_globe_layers > button.loading::after {
     content: "";
-    border-right: 0.092vh solid rgba(var(--color_r), var(--color_g), var(--color_b), 0.3);
-    position: relative;
-    right: -0.092vh;
-    top: -1.111vh;
-    height: 0.833vh;
+    position: absolute;
+    right: 0.25vh;
+    top: 0.25vh;
+    width: 0.45vh;
+    height: 0.45vh;
+    border-radius: 50%;
+    background: rgb(var(--color_r), var(--color_g), var(--color_b));
+    animation: mod_globe_blink 0.7s linear infinite;
 }
 
-div#mod_globe_innercontainer {
+div#mod_globe_layers > button.active.loading::after {
+    background: var(--color_light_black);
+}
+
+@keyframes mod_globe_blink {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 1; }
+}
+
+div#mod_globe_status {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 0.3vh;
+    font-size: 1vh;
+    letter-spacing: 0.05vh;
+    text-align: right;
+    opacity: 0.85;
+    pointer-events: none !important;
+}
+
+div#mod_globe_status > span {
+    white-space: nowrap;
+}
+
+div#mod_globe_status > span > b {
+    font-weight: normal;
+    opacity: 0.45;
+    padding-right: 0.3vh;
+}
+
+div#mod_globe_status > span > em {
+    font-style: normal;
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+}
+
+div#mod_globe_status > span.status-offline > em {
+    color: var(--color_red);
+}
+
+div#mod_globe_status > span.status-warn > em {
+    color: var(--color_yellow);
+}
+
+div#mod_globe_statusmsg {
+    max-width: 42vw;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0.6;
+    min-height: 1.2vh;
+}
+
+/* Credits (required attribution for the free tile providers) */
+div#mod_globe_credits {
+    position: absolute;
+    right: 0.8vh;
+    top: 100%;
+    transform: translateY(-100%);
+    z-index: 12;
+    font-family: var(--font_main_light);
+    font-size: 0.85vh;
+    letter-spacing: 0.02vh;
+    color: rgba(var(--color_r), var(--color_g), var(--color_b), 0.5);
+    text-align: right;
+    pointer-events: none;
+    white-space: nowrap;
+    padding-bottom: 0.15vh;
+    display: none;
+}
+
+
+div#mod_globe_attribution {
+    font-size: 0.82vh;
+    letter-spacing: 0.02vh;
+    opacity: 0.35;
+    padding-top: 0.15vh;
+}
+
+div#mod_globe_credits a,
+div#mod_globe_credits a:visited {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* ---------- Loading / error / hint ---------- */
+
+div#mod_globe_loading {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 40;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    width: 100%;
+    gap: 1.2vh;
+    background: rgba(0, 0, 0, 0.55);
+    font-family: var(--font_main);
+    font-size: 1.35vh;
+    letter-spacing: 0.22vh;
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    text-align: center;
+    transition: opacity .5s linear;
 }
 
-div#mod_globe h1 {
-    font-size: 1.48vh;
-    margin: 0vh;
-    margin-bottom: -1vh;
-    width: 98%;
-}
-
-div#mod_globe h2 {
-    font-size: 1.4vh;
-    margin: 0vh;
-    margin-bottom: -0.7vh;
-    width: 98%;
-    opacity: .5;
-}
-
-div#mod_globe i {
-    font-style: normal;
-    font-size: 1.20vh;
-    opacity: 0.5;
-    text-align: right;
-    display: inline-block;
-    position: relative;
-    bottom: 1.5vh;
-    width: 100%;
-}
-
-div#mod_globe i.mod_globe_headerInfo {
-    padding-top: .2vh;
-}
-
-div#mod_globe canvas {
-    width: 109%;
-    margin: 0px;
-    margin-top: -1.5vh;
-}
-
-div#mod_globe_canvas_placeholder {
-    width: 109%;
-    height: 0px;
-    padding-bottom: 100%;
-    margin: 0px;
-    margin-top: -1.5vh;
-}
-
-div#mod_globe h3 {
-    position: absolute;
-    font-size: 2vh;
-    z-index: 15;
+div#mod_globe_loading.hidden {
     opacity: 0;
+    pointer-events: none;
 }
 
-div#mod_globe.offline canvas {
-    opacity: 0.3;
+div#mod_globe_loading::before {
+    content: "";
+    width: 7vh;
+    height: 7vh;
+    border: 0.18vh solid rgba(var(--color_r), var(--color_g), var(--color_b), 0.2);
+    border-top-color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    border-bottom-color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    border-radius: 50%;
+    animation: mod_globe_spin 1.4s linear infinite;
+    box-shadow: 0 0 2vh rgba(var(--color_r), var(--color_g), var(--color_b), 0.15);
 }
 
-div#mod_globe.offline h3 {
-    opacity: 1;
+div#mod_globe_loading > i {
+    font-style: normal;
+    font-family: var(--font_main_light);
+    font-size: 1.02vh;
+    letter-spacing: 0.1vh;
+    opacity: 0.5;
+}
+
+@keyframes mod_globe_spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+div#mod_globe_error {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 45;
+    width: 78%;
+    max-width: 60vh;
+    padding: 1.4vh;
+    background: rgba(0, 0, 0, 0.9);
+    border: 0.2vh solid var(--color_red);
+    box-shadow: 0 0 3vh rgba(0, 0, 0, 0.8);
+    text-align: center;
+    font-size: 1.2vh;
+    line-height: 1.7vh;
+    letter-spacing: 0.04vh;
+}
+
+div#mod_globe_error > h2 {
+    margin: 0 0 0.6vh 0;
+    font-family: var(--font_main);
+    font-weight: normal;
+    font-size: 1.5vh;
+    letter-spacing: 0.14vh;
+    color: var(--color_red);
+}
+
+div#mod_globe_error > p {
+    margin: 0;
+    opacity: 0.75;
+}
+
+div#mod_globe_error[hidden] {
+    display: none;
+}
+
+div#mod_globe_hint {
+    margin-top: 0.45vh;
+    max-width: 30vw;
+    font-size: 0.92vh;
+    line-height: 1.35vh;
+    letter-spacing: 0.05vh;
+    opacity: 0.35;
+    white-space: normal;
+    pointer-events: none;
+    text-shadow: 0 0 0.8vh rgba(0, 0, 0, 0.9);
+}
+
+/* Offline state: keep the HUD readable, dim the map itself */
+div#mod_globe.offline div#mod_globe_canvas {
+    opacity: 0.35;
+}
+
+/* Performance / viewport tweaks */
+@media (max-aspect-ratio: 4/3) {
+    section#mod_map {
+        height: 42vh;
+    }
+    div#mod_globe_searchblock {
+        width: 30vw;
+        min-width: 24vw;
+    }
+    div#mod_globe_layers > button {
+        font-size: 0.9vh;
+        padding: 0.4vh 0.5vh;
+    }
+    div#mod_globe_hint {
+        display: none;
+    }
 }
