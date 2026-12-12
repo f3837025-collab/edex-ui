@@ -134,7 +134,7 @@ class LocationGlobe {
                     <div id="mod_globe_searchblock">
                         <form id="mod_globe_searchform" autocomplete="off">
                             <input id="mod_globe_searchinput" type="search" spellcheck="false"
-                                placeholder="ПОИСК ГОРОДА / АДРЕСА / КООРДИНАТ" />
+                                placeholder="ПОИСК: СТРАНА / ГОРОД / IP / КООРДИНАТЫ" />
                             <button id="mod_globe_searchbutton" type="submit">НАЙТИ</button>
                         </form>
                         <ul id="mod_globe_results"></ul>
@@ -160,6 +160,8 @@ class LocationGlobe {
                         <span id="mod_globe_attribution">© OpenStreetMap · CARTO · Esri · USGS · OpenSky</span>
                     </div>
                 </div>
+
+                <button type="button" id="mod_globe_fullscreen" title="Развернуть глобус на весь экран">⛶ РАЗВЕРНУТЬ</button>
 
                 <div id="mod_globe_credits"></div>
 
@@ -192,7 +194,8 @@ class LocationGlobe {
             statusAir: document.getElementById("mod_globe_status_air"),
             statusQuake: document.getElementById("mod_globe_status_quake"),
             statusMsg: document.getElementById("mod_globe_statusmsg"),
-            hint: document.getElementById("mod_globe_hint")
+            hint: document.getElementById("mod_globe_hint"),
+            fullscreen: document.getElementById("mod_globe_fullscreen")
         };
     }
 
@@ -266,6 +269,7 @@ class LocationGlobe {
                 this._moveResultSelection(e.key === "ArrowDown" ? 1 : -1);
             } else if (e.key === "Escape") {
                 e.preventDefault();
+                e.stopPropagation();
                 this._closeResults();
                 this.el.input.blur();
             }
@@ -301,6 +305,15 @@ class LocationGlobe {
                 this._closeResults();
             }
         });
+
+        // Fullscreen dock toggle
+        if (this.el.fullscreen) {
+            this.el.fullscreen.addEventListener("click", e => {
+                e.preventDefault();
+                e.stopPropagation();
+                this.toggleFullscreen();
+            });
+        }
 
         // Summary close button
         this.el.summary.addEventListener("click", e => {
@@ -360,6 +373,9 @@ class LocationGlobe {
             if (e.ctrlKey && e.shiftKey && e.code === "KeyM") {
                 e.preventDefault();
                 this.focusSearch();
+            } else if (e.key === "Escape" && this.parent && this.parent.classList.contains("mod_globe_fullscreen")) {
+                e.preventDefault();
+                this.toggleFullscreen(false);
             }
         });
     }
@@ -389,7 +405,7 @@ class LocationGlobe {
         this.el.input.focus();
         this.el.input.select();
         if (window.audioManager) window.audioManager.scan.play();
-        this._toast("ПОИСК: ГОРОД, АДРЕС ИЛИ КООРДИНАТЫ (ШИРОТА, ДОЛГОТА)");
+        this._toast("ПОИСК: СТРАНА, ГОРОД, IP ИЛИ КООРДИНАТЫ (ШИРОТА, ДОЛГОТА)");
         return true;
     }
 
@@ -1584,6 +1600,11 @@ class LocationGlobe {
             return;
         }
 
+        if (this._isIpLiteral(value)) {
+            this._searchIp(value);
+            return;
+        }
+
         this._searchNominatim(value);
     }
 
@@ -1621,6 +1642,9 @@ class LocationGlobe {
         }
 
         if (this._parseCoordinates(value)) {
+            return;
+        }
+        if (this._isIpLiteral(value)) {
             return;
         }
 
@@ -1713,6 +1737,67 @@ class LocationGlobe {
         }
     }
 
+    toggleFullscreen(force) {
+        if (!this.parent) return;
+        const on = typeof force === "boolean" ? force : !this.parent.classList.contains("mod_globe_fullscreen");
+        this.parent.classList.toggle("mod_globe_fullscreen", on);
+        if (this.el && this.el.fullscreen) {
+            this.el.fullscreen.textContent = on ? "⛶ СВЕРНУТЬ" : "⛶ РАЗВЕРНУТЬ";
+            this.el.fullscreen.title = on ? "Вернуть глобус в правую панель" : "Развернуть глобус на весь экран";
+        }
+        setTimeout(() => this.resizeHandler(), 120);
+        setTimeout(() => this.resizeHandler(), 380);
+    }
+
+    _isIpLiteral(value) {
+        const v = String(value || "").trim();
+        if (/^\d{1,3}(\.\d{1,3}){3}$/.test(v)) {
+            return v.split(".").every(part => Number(part) >= 0 && Number(part) <= 255);
+        }
+        return v.includes(":") && /^[0-9a-f:]+$/i.test(v) && v.length >= 3;
+    }
+
+    _searchIp(ip) {
+        if (!this.el || !this.el.results) return;
+        this._closeSummary();
+        this._results = [];
+        this.el.results.innerHTML = `<li class="search-pending">ГЕОЛОКАЦИЯ IP ЧЕРЕЗ IPWHO.IS…</li>`;
+        this.el.results.classList.add("visible");
+
+        const token = ++this._searchToken;
+        const url = "https://ipwho.is/" + encodeURIComponent(ip) + "?lang=ru";
+        this._httpGetJson(url, 12000, { "Accept-Language": "ru,en;q=0.8" }).then(data => {
+            if (token !== this._searchToken) return;
+            if (!data || data.success === false || !isFinite(Number(data.latitude)) || !isFinite(Number(data.longitude))) {
+                this.el.results.innerHTML = `<li class="search-error">IP НЕ НАЙДЕН ИЛИ НЕТ ГЕОДАННЫХ</li>`;
+                return;
+            }
+            const city = data.city || data.region || data.country || ip;
+            const org = (data.connection && (data.connection.isp || data.connection.org)) || "";
+            const item = {
+                name: String(city).toUpperCase(),
+                display_name: [city, data.region, data.country, org].filter(Boolean).join(", "),
+                lat: String(data.latitude),
+                lon: String(data.longitude),
+                type: "ip",
+                __ip: ip,
+                address: {
+                    country: data.country || "",
+                    city: data.city || "",
+                    state: data.region || ""
+                }
+            };
+            this._results = [item];
+            this._selectedResult = 0;
+            this._closeResults();
+            this._selectResult(item, 0);
+            this._toast(`IP ${ip} · ${city} · ${Number(data.latitude).toFixed(4)}, ${Number(data.longitude).toFixed(4)}`);
+        }).catch(() => {
+            if (token !== this._searchToken) return;
+            this.el.results.innerHTML = `<li class="search-error">ОШИБКА ГЕОЛОКАЦИИ IP — ПРОВЕРЬТЕ СОЕДИНЕНИЕ</li>`;
+        });
+    }
+
     _closeResults() {
         this.el.results.classList.remove("visible");
         this.el.results.innerHTML = "";
@@ -1789,6 +1874,9 @@ class LocationGlobe {
                 break;
             case "coordinates":
                 height = 3000;
+                break;
+            case "ip":
+                height = 8000;
                 break;
         }
 

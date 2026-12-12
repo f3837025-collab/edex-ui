@@ -346,10 +346,10 @@ async function initUI() {
         <h3 class="title"><p>PANEL</p><p>SYSTEM</p></h3>
     </section>
     <section class="mod_column" id="mod_column_right">
-        <h3 class="title"><p>PANEL</p><p>NETWORK</p></h3>
+        <h3 class="title"><p>PANEL</p><p>ГЛОБУС</p></h3>
+        <section id="mod_map" augmented-ui="bl-clip tr-clip exe"></section>
     </section>
     <div id="ui_center">
-        <section id="mod_map" augmented-ui="bl-clip tr-clip exe"></section>
         <div id="ui_center_bottom">
             <section id="main_shell" style="height:0%;width:0%;opacity:0;margin-bottom:30vh;" augmented-ui="bl-clip tr-clip exe">
                 <h3 class="title" style="opacity:0;"><p>TERMINAL</p><p>MAIN SHELL</p></h3>
@@ -424,8 +424,20 @@ async function initUI() {
     // Initialize modules
     window.mods = {};
 
-    // Center: 3D world map
-    window.mods.globe = new LocationGlobe("mod_map");
+    // Permanent right-column 3D world map (the center is the analyzer/explorer).
+    // A Cesium/WebGL failure must never abort initUI() and leave a blank screen.
+    try {
+        window.mods.globe = new LocationGlobe("mod_map");
+    } catch (e) {
+        console.error("LEGION-UI globe failed to start:", e);
+        const mapPanel = document.getElementById("mod_map");
+        if (mapPanel) {
+            mapPanel.innerHTML = `<div class="mod_globe_fatal">
+                <b>3D-КАРТА НЕДОСТУПНА</b>
+                <span>Не удалось запустить CesiumJS/WebGL. Остальные модули работают.</span>
+            </div>`;
+        }
+    }
 
     // Left column
     window.mods.clock = new Clock("mod_column_left");

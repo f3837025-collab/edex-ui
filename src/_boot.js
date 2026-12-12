@@ -48,6 +48,57 @@ ipc.on("log", (e, type, content) => {
 legionDefense.init({app, signale, ipc});
 
 var win, tty, extraTtys, cesiumAssetServer;
+var legionShellParams = null;
+const legionDir = path.join(electron.app.getPath("userData"), "legion");
+const legionBootstrapFile = path.join(legionDir, "legion-bootstrap.ps1");
+const legionCommandFile = path.join(legionDir, "legion-commands.ps1");
+const legionBootstrapReady = path.join(legionDir, "legion-bootstrap.ready");
+
+function parseShellArgs(raw) {
+    if (Array.isArray(raw)) return raw;
+    const value = String(raw || "").trim();
+    if (!value) return [];
+    const parts = value.match(/(?:[^\s"]+|"[^"]*")+/g) || [];
+    return parts.map(x => x.replace(/^"|"$/g, ""));
+}
+
+function prepareLegionShell(shellPath, rawArgs) {
+    const isPowerShell = process.platform === "win32" && /(^|[\\/])(powershell|pwsh)(\.exe)?$/i.test(String(shellPath || ""));
+    if (!isPowerShell) return parseShellArgs(rawArgs);
+
+    try {
+        fs.mkdirSync(legionDir, {recursive: true});
+        // A stale command file would contain the previous session's port/token.
+        try { fs.rmSync(legionCommandFile, {force: true}); } catch (e) {}
+        try { fs.rmSync(legionBootstrapReady, {force: true}); } catch (e) {}
+
+        const escaped = legionCommandFile.replace(/'/g, "''");
+        const script = [
+            "# LEGION-UI: silent PowerShell bridge bootstrap.",
+            "$ErrorActionPreference='SilentlyContinue'",
+            "$cmd=" + "'" + escaped + "'",
+            "$ready=Join-Path (Split-Path -Parent $cmd) 'legion-bootstrap.ready'",
+            "$deadline=(Get-Date).AddSeconds(25)",
+            "while((-not (Test-Path -LiteralPath $ready)) -and ((Get-Date) -lt $deadline)){ Start-Sleep -Milliseconds 150 }",
+            "if(Test-Path -LiteralPath $cmd){ . $cmd }",
+            "if(-not (Test-Path -LiteralPath $cmd)){ Write-Host 'LEGION-UI: мост команд ещё не готов. Перезапустите вкладку терминала.' -ForegroundColor DarkYellow }",
+            "$cwdFile=$env:LEGION_CWD_FILE",
+            "if(-not $cwdFile){ $cwdFile=Join-Path $env:TEMP ('legion-cwd-' + $PID + '.txt') }",
+            "$global:__legion_cwd_file=$cwdFile",
+            "$global:__legion_prompt=$function:prompt",
+            "function global:prompt {",
+            "  try { Set-Content -LiteralPath $global:__legion_cwd_file -Value (Get-Location).Path -Encoding UTF8 -NoNewline } catch {}",
+            "  if($global:__legion_prompt){ & $global:__legion_prompt } else { 'PS ' + (Get-Location).Path + '> ' }",
+            "}"
+        ].join("\r\n");
+        fs.writeFileSync(legionBootstrapFile, "\uFEFF" + script, "utf8");
+    } catch (e) {
+        signale.warn("LEGION shell bootstrap:", e.message);
+    }
+
+    return ["-NoLogo", "-ExecutionPolicy", "Bypass", "-NoExit", "-Command", ". '" + legionBootstrapFile.replace(/'/g, "''") + "'"];
+}
+
 const settingsFile = path.join(electron.app.getPath("userData"), "settings.json");
 const shortcutsFile = path.join(electron.app.getPath("userData"), "shortcuts.json");
 const lastWindowStateFile = path.join(electron.app.getPath("userData"), "lastWindowState.json");
@@ -83,7 +134,7 @@ if (!fs.existsSync(settingsFile)) {
     fs.writeFileSync(settingsFile, JSON.stringify({
         shell: (process.platform === "win32") ? "powershell.exe" : "bash",
         shellArgs: '',
-        cwd: electron.app.getPath("userData"),
+        cwd: electron.app.getPath("home"),
         keyboard: "en-US",
         theme: "tron",
         termFontSize: 15,
@@ -318,6 +369,17 @@ function createWindow(settings, cesiumPort) {
 app.on('ready', async () => {
     signale.pending(`Loading settings file...`);
     let settings = require(settingsFile);
+    // Older LEGION-UI builds defaulted the shell to %APPDATA%. A terminal
+    // should start in the user's home folder, not the config directory.
+    if (!settings.cwd || settings.cwd === electron.app.getPath("userData")) {
+        settings.cwd = electron.app.getPath("home");
+        try {
+            fs.writeFileSync(settingsFile, JSON.stringify(settings, "", 4));
+            signale.info(`Default shell cwd migrated to ${settings.cwd}`);
+        } catch (e) {
+            signale.warn("Could not persist cwd migration:", e.message);
+        }
+    }
     signale.pending(`Resolving shell path...`);
     settings.shell = await which(settings.shell).catch(e => { throw(e) });
     signale.info(`Shell found at ${settings.shell}`);
@@ -335,11 +397,12 @@ app.on('ready', async () => {
         TERM_PROGRAM_VERSION: app.getVersion()
     }, settings.env);
 
+    legionShellParams = prepareLegionShell(settings.shell, settings.shellArgs);
     signale.pending(`Creating new terminal process on port ${settings.port || '3000'}`);
     tty = new Terminal({
         role: "server",
         shell: settings.shell,
-        params: settings.shellArgs || '',
+        params: legionShellParams || [],
         cwd: settings.cwd,
         env: cleanEnv,
         port: settings.port || 3000
@@ -395,7 +458,7 @@ app.on('ready', async () => {
             let term = new Terminal({
                 role: "server",
                 shell: settings.shell,
-                params: settings.shellArgs || '',
+                params: legionShellParams || [],
                 cwd: tty.tty._cwd || settings.cwd,
                 env: cleanEnv,
                 port: port

@@ -18,9 +18,11 @@ class LegionRadar {
         this._timer = null;
         this._busy = false;
         this._firstScan = true;
+        this._startedAt = Date.now();
         this._pollCount = 0;
         this._procs = new Map();          // pid -> last sample
-        this._threadBase = new Map();     // name -> thread count
+        this._threadBase = new Map();     // pid -> baseline thread count
+        this._hiddenBase = new Set();     // PIDs already hidden at startup
         this._cpuSince = new Map();       // pid -> first timestamp at >70%
         this._reported = new Map();       // key -> timestamp
         this._sigCache = new Map();       // exe path -> status
@@ -32,6 +34,12 @@ class LegionRadar {
         this._list = null;
         this._status = null;
         this._protectedNames = new Set(["svchost", "explorer", "notepad", "winlogon", "lsass", "services", "dwm"]);
+        this._systemNames = new Set(["system", "smss.exe", "csrss.exe", "wininit.exe", "winlogon.exe", "services.exe",
+            "lsass.exe", "svchost.exe", "dwm.exe", "explorer.exe", "fontdrvhost.exe", "spoolsv.exe",
+            "taskhostw.exe", "sihost.exe", "ctfmon.exe", "searchhost.exe", "audiodg.exe", "conhost.exe",
+            "dllhost.exe", "wmiprvse.exe", "runtimebroker.exe", "searchindexer.exe", "securityhealthservice.exe",
+            "msmpeng.exe", "nissrv.exe", "logonui.exe", "userinit.exe", "startmenuexperiencehost.exe",
+            "shellexperiencehost.exe", "securityhealthsystray.exe"]);
         this._buildUi();
     }
 
@@ -121,7 +129,8 @@ class LegionRadar {
                 "  $out += [PSCustomObject]@{",
                 "    Id=[int]$proc.ProcessId; Name=$proc.Name; Path=$proc.ExecutablePath; Cmd=$proc.CommandLine;",
                 "    Cpu=$cpu; Gpu=[math]::Min(100,[int]$gpu[[int]$proc.ProcessId]); Ws=$ws; Threads=[int]$proc.ThreadCount;",
-                "    IoRead=if($pf){[int64]$pf.IOReadBytesPerSec}else{0}; IoWrite=if($pf){[int64]$pf.IOWriteBytesPerSec}else{0}",
+                "    IoRead=if($pf){[int64]$pf.IOReadBytesPerSec}else{0}; IoWrite=if($pf){[int64]$pf.IOWriteBytesPerSec}else{0};",
+                "    Start=$(if($proc.CreationDate){([DateTimeOffset]$proc.CreationDate).ToUnixTimeMilliseconds()}else{0})",
                 "  }",
                 "}",
                 "$out | Sort-Object Cpu -Descending | Select-Object -First 90 | ConvertTo-Json -Compress"
@@ -153,7 +162,10 @@ class LegionRadar {
             .map(x => x.toLowerCase());
         const dl = process.env.USERPROFILE ? this.path.join(process.env.USERPROFILE, "Downloads").toLowerCase() : null;
         if (dl) roots.push(dl);
-        return roots.some(r => low.startsWith(r));
+        if (roots.some(r => low.startsWith(r))) return true;
+        // The renderer may start with a reduced environment; still catch the
+        // canonical loader directories by path.
+        return /[\\/](temp|tmp|appdata|downloads|programdata)[\\/]/.test(low);
     }
 
     _isHiddenShell(p) {
@@ -180,6 +192,8 @@ class LegionRadar {
             if (!pid) continue;
             seen.add(pid);
             const prev = this._procs.get(pid);
+            const startedAt = Number(p.Start) || 0;
+            const isNewProcess = !prev && startedAt >= this._startedAt;
             const cpu = Number(p.Cpu) || 0;
             const gpu = Number(p.Gpu) || 0;
 
@@ -192,12 +206,12 @@ class LegionRadar {
             }
 
             const unknown = !p.Path;
-            const newFromBadPath = !this._firstScan && (!prev || prev.Path !== p.Path) && this._isSuspiciousPath(p.Path);
+            const newFromBadPath = !this._firstScan && isNewProcess && this._isSuspiciousPath(p.Path);
             const hidden = this._isHiddenShell(p);
             const hotSince = this._cpuSince.get(pid);
             const hotLong = hotSince && (now - hotSince >= 5000);
 
-            if ((unknown && hotLong) || (p.Path && hotLong)) {
+            if (hotLong && !this._isSystemProcess(p)) {
                 const signed = p.Path ? await this._signature(p.Path) : "Unknown";
                 if (signed !== "Valid" && this._canAlert("cpu:" + pid, 120000)) {
                     suspicious.push(p);
@@ -215,20 +229,25 @@ class LegionRadar {
             }
 
             if (newFromBadPath) {
-                suspicious.push(p);
-                this._showAlert({
-                    key: "path:" + pid,
-                    cooldown: 90000,
-                    title: "ЗАПУСК ИЗ ПОДОЗРИТЕЛЬНОГО КАТАЛОГА",
-                    message: "Новый процесс " + p.Name + " запущен из " + p.Path + ".\nTemp / AppData / Downloads / ProgramData — типовые каталоги загрузчиков.",
-                    process: { name: p.Name, pid, path: p.Path },
-                    critical: false,
-                    sound: "warning",
-                    actions: this._procActions(p)
-                });
+                const signed = await this._signature(p.Path);
+                if (signed !== "Valid") {
+                    suspicious.push(p);
+                    this._showAlert({
+                        key: "path:" + pid,
+                        cooldown: 90000,
+                        title: "ЗАПУСК ИЗ ПОДОЗРИТЕЛЬНОГО КАТАЛОГА",
+                        message: "Новый процесс " + p.Name + " запущен из " + p.Path + ".\nTemp / AppData / Downloads / ProgramData — типовые каталоги загрузчиков.\nПодпись: " + (signed === "NotSigned" ? "НЕ ПОДПИСАН" : "НЕ ПРОВЕРЕНА") + ".",
+                        process: { name: p.Name, pid, path: p.Path },
+                        critical: false,
+                        sound: "warning",
+                        actions: this._procActions(p)
+                    });
+                }
             }
 
-            if (hidden) {
+            if (this._firstScan) {
+                if (hidden) this._hiddenBase.add(pid);
+            } else if (hidden && !this._hiddenBase.has(pid) && isNewProcess) {
                 suspicious.push(p);
                 this._showAlert({
                     key: "hidden:" + pid,
@@ -236,28 +255,33 @@ class LegionRadar {
                     title: "СКРЫТЫЙ ЗАПУСК ОБОЛОЧКИ",
                     message: (p.Name || "shell") + " запущен скрыто с закодированной командой:\n" + (p.Cmd || "").slice(0, 700),
                     process: { name: p.Name, pid, path: p.Path || "—" },
-                    critical: true,
+                    critical: false,
+                    timeout: 8000,
                     actions: this._procActions(p)
                 });
             }
 
-            const lowName = String(p.Name || "").replace(/\.exe$/i, "").toLowerCase();
-            if (this._protectedNames.has(lowName)) {
-                const base = this._threadBase.get(lowName);
-                const threads = Number(p.Threads) || 0;
-                if (base !== undefined && threads - base >= 12) {
+            const threads = Number(p.Threads) || 0;
+            if (this._firstScan) {
+                // Snapshot every existing process silently so the startup burst
+                // of svchost/System threads can never look like an injection.
+                this._threadBase.set(pid, threads);
+            } else {
+                const base = this._threadBase.get(pid);
+                if (base !== undefined && threads - base > 8 && !this._isSystemProcess(p)) {
                     suspicious.push(p);
                     this._showAlert({
-                        key: "inject:" + lowName + ":" + pid,
+                        key: "inject:" + pid,
                         cooldown: 180000,
-                        title: "МАССОВАЯ ИНЖЕКЦИЯ ПОТОКОВ",
-                        message: "В " + p.Name + " (PID " + pid + ") появилось " + (threads - base) + " новых потоков за один цикл радара.\nПризнак инжекта в доверенный процесс.",
+                        title: "РЕЗКИЙ РОСТ ПОТОКОВ",
+                        message: "В " + (p.Name || "процесс") + " (PID " + pid + ") появилось " + (threads - base) + " новых потоков за один цикл радара (порог 8).",
                         process: { name: p.Name, pid, path: p.Path || "—" },
-                        critical: true,
+                        critical: false,
+                        timeout: 8000,
                         actions: this._procActions(p)
                     });
                 }
-                this._threadBase.set(lowName, threads);
+                this._threadBase.set(pid, threads);
             }
 
             this._procs.set(pid, p);
@@ -267,6 +291,8 @@ class LegionRadar {
             if (!seen.has(pid)) {
                 this._procs.delete(pid);
                 this._cpuSince.delete(pid);
+                this._threadBase.delete(pid);
+                this._hiddenBase.delete(pid);
             }
         }
 
@@ -278,12 +304,20 @@ class LegionRadar {
         if (this._pollCount % 4 === 0) this._checkAutoruns();
     }
 
+    _isSystemProcess(p) {
+        const name = String(p.Name || "").toLowerCase();
+        const exe = String(p.Path || "").toLowerCase();
+        if (this._systemNames.has(name)) return true;
+        return /^[a-z]:\\windows\\(system32|syswow64|winsxs|servicing)\\/.test(exe);
+    }
+
     _procActions(p) {
         const defense = window.legionDefense || (this.core && this.core.defense);
         const actions = [
             { label: "ПРОВЕРИТЬ ФАЙЛ", fn: () => this.core.openAnalyzer(p.Path || "") }
         ];
-        if (defense) {
+        const system = this._isSystemProcess(p);
+        if (defense && !system) {
             actions.push({ label: "ОСТАНОВИТЬ ПОТОКИ", fn: () => defense.freezeProcess(p.Id) });
             actions.push({ label: "УБИТЬ ПРОЦЕСС", fn: () => defense.killProcess(p.Id), danger: true });
             if (p.Name) {
@@ -410,7 +444,14 @@ class LegionRadar {
                 "$r | ConvertTo-Json -Compress", 15000
             );
             const rows = Array.isArray(data) ? data : (data ? [data] : []);
-            this._autoruns = this._autoruns || new Set();
+            if (!this._autoruns) {
+                // First non-empty autorun snapshot is the baseline: existing
+                // Run entries must not create a wall of alerts after startup.
+                if (!rows.length) return;
+                this._autoruns = new Set();
+                rows.forEach(r => this._autoruns.add(r.Name + String(r.Value || "")));
+                return;
+            }
             rows.forEach(r => {
                 const val = String(r.Value || "");
                 if (!val || this._autoruns.has(r.Name + val)) return;

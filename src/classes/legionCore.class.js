@@ -22,7 +22,7 @@ class LegionCore {
         this.legionDir = this.path.join(this.userData, "legion");
         try { this.fs.mkdirSync(this.legionDir, { recursive: true }); } catch (e) {}
 
-        this.currentView = "map";
+        this.currentView = "analyzer";
         this.isAdmin = false;
         this.armorEnabled = false;
         this._confirmActions = {};
@@ -47,11 +47,11 @@ class LegionCore {
         this._bindGlobalKeys();
         this._setupTerminalToolbar();
         this._startControlServer();
-        this._startTerminalInjectionLoop();
         this.radar.start();
         this.defense.init();
         this._detectAdmin();
         this._loadArmorState();
+        this.switchView("analyzer");
 
         window.legion = this;
         window.legionRadar = this.radar;
@@ -77,8 +77,7 @@ class LegionCore {
                 <i>CYBER DEFENSE STATION</i>
             </div>
             <div id="legion_view_switch">
-                <button type="button" data-view="map" class="active">3D КАРТА</button>
-                <button type="button" data-view="analyzer">АНАЛИЗАТОР</button>
+                <button type="button" data-view="analyzer" class="active">АНАЛИЗАТОР</button>
                 <button type="button" data-view="explorer">ПРОВОДНИК / КОД</button>
             </div>
             <div id="legion_header_right">
@@ -107,26 +106,26 @@ class LegionCore {
     }
 
     switchView(view) {
-        if (!["map", "analyzer", "explorer"].includes(view)) return;
+        // The Cesium globe is permanently docked in the right column, so the
+        // central area only switches between the analyzer and the explorer.
+        if (view === "map") view = "analyzer";
+        if (!["analyzer", "explorer"].includes(view)) return;
         this.currentView = view;
 
-        const map = document.getElementById("mod_map");
         const analyzer = this.analyzer && this.analyzer.root;
         const explorer = this.explorer && this.explorer.root;
 
-        if (map) map.classList.toggle("legion_view_hidden", view !== "map");
         if (analyzer) analyzer.classList.toggle("legion_view_hidden", view !== "analyzer");
         if (explorer) explorer.classList.toggle("legion_view_hidden", view !== "explorer");
 
-        this.header.querySelectorAll("button[data-view]").forEach(btn => {
-            btn.classList.toggle("active", btn.getAttribute("data-view") === view);
-        });
+        if (this.header.querySelectorAll) {
+            this.header.querySelectorAll("button[data-view]").forEach(btn => {
+                btn.classList.toggle("active", btn.getAttribute("data-view") === view);
+            });
+        }
 
         if (window.audioManager) window.audioManager.folder.play();
 
-        if (view === "map" && window.mods && window.mods.globe && typeof window.mods.globe.resizeHandler === "function") {
-            setTimeout(() => window.mods.globe.resizeHandler(), 60);
-        }
         if (view === "analyzer" && this.analyzer) this.analyzer.onShow();
         if (view === "explorer" && this.explorer) this.explorer.onShow();
     }
@@ -191,7 +190,7 @@ class LegionCore {
     }
 
     notify(opts) {
-        if (!opts) return;
+        if (!opts || !this.alerts) return;
         const id = "legion_alert_" + (++this._notifySeq);
         const card = document.createElement("div");
         card.id = id;
@@ -232,6 +231,15 @@ class LegionCore {
         });
 
         card.querySelector(".legion_alert_close").addEventListener("click", () => this._removeAlert(card));
+
+        // Never let the radar flood the screen: keep at most three live toasts.
+        const live = Array.from(this.alerts.querySelectorAll(".legion_alert"));
+        while (live.length >= 3) {
+            const oldest = live.shift();
+            // Hard cap: remove the oldest plate immediately so the corner can
+            // never show more than three live alerts at once.
+            if (oldest && oldest.parentNode) oldest.parentNode.removeChild(oldest);
+        }
         this.alerts.appendChild(card);
 
         if (opts.sound === false) {
@@ -240,8 +248,8 @@ class LegionCore {
             (opts.critical ? window.audioManager.error : window.audioManager.alarm).play();
         }
 
-        if (!opts.persistent && !opts.critical) {
-            setTimeout(() => this._removeAlert(card), opts.timeout || 15000);
+        if (!opts.persistent) {
+            setTimeout(() => this._removeAlert(card), opts.timeout || 8000);
         }
         return card;
     }
@@ -483,33 +491,17 @@ class LegionCore {
         try {
             this.fs.writeFileSync(file, "\uFEFF" + lines.join("\r\n"), "utf8");
             this._commandFilePath = file;
+            // Tell the PowerShell bootstrap that the fresh command file (and
+            // its current port/token) is ready to be sourced.
+            this.fs.writeFileSync(this.path.join(this.legionDir, "legion-bootstrap.ready"), token, "utf8");
         } catch (e) {
             console.warn("LEGION command file:", e);
         }
     }
 
     _startTerminalInjectionLoop() {
-        const inject = () => {
-            if (!window.term || !this._commandFilePath) return;
-            const shell = String((window.settings && window.settings.shell) || "").toLowerCase();
-            const isPowerShell = shell.includes("powershell") || shell.includes("pwsh");
-            if (!isPowerShell) return;
-
-            Object.keys(window.term).forEach(k => {
-                const t = window.term[k];
-                if (!t || !t.term || !t.socket || t.socket.readyState !== 1) return;
-                if (this._terminalInjected.has(t)) return;
-                this._terminalInjected.add(t);
-                const p = this._commandFilePath.replace(/\\/g, "/").replace(/"/g, '`"');
-                setTimeout(() => {
-                    try {
-                        t.writelr('Invoke-Expression (Get-Content -Raw -LiteralPath "' + p + '")');
-                    } catch (e) {}
-                }, 600);
-            });
-        };
-        inject();
-        this._injectTimer = setInterval(inject, 2500);
+        // Built-ins are dot-sourced by the silent PowerShell bootstrap before
+        // the first prompt, so nothing technical is echoed into a clean shell.
     }
 
     async handleCommand(cmd, arg) {
@@ -703,7 +695,6 @@ class LegionCore {
         });
 
         if (!data || data.success === false) throw new Error("геолокация не найдена");
-        this.switchView("map");
         if (window.mods && window.mods.globe && typeof window.mods.globe.showThreatArc === "function") {
             window.mods.globe.showThreatArc(Number(data.latitude), Number(data.longitude), {
                 label: q + (q !== ip ? " (" + ip + ")" : ""),

@@ -207,9 +207,11 @@ class Terminal {
                 let ips = e.data.match(/((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)/g);
                 if (ips !== null && ips.length >= 1) {
                     ips = ips.filter((val, index, self) => { return self.indexOf(val) === index; });
-                    ips.forEach(ip => {
-                        window.mods.globe.addTemporaryConnectedMarker(ip);
-                    });
+                    if (window.mods && window.mods.globe) {
+                        ips.forEach(ip => {
+                            window.mods.globe.addTemporaryConnectedMarker(ip);
+                        });
+                    }
                 }
             });
 
@@ -337,8 +339,23 @@ class Terminal {
                                 }
                             });
                             break;
-                        default:
-                            reject("Unsupported OS");
+                        default: {
+                            // Windows: PowerShell's wrapped prompt writes the
+                            // current location to a per-terminal file in %TEMP%.
+                            // This keeps the filesystem panel attached to the
+                            // real shell CWD instead of falling back to the
+                            // "RUNNING DETACHED FROM TTY" state.
+                            let temp = process.env.TEMP || process.env.TMP || require("os").tmpdir();
+                            let file = this._cwdFile || require("path").join(temp, "legion-cwd-" + pid + ".txt");
+                            require("fs").readFile(file, "utf8", (e, cwd) => {
+                                if (e !== null || !cwd) {
+                                    reject(e || "CWD file not ready");
+                                } else {
+                                    resolve(cwd.replace(/^\uFEFF/, "").trim());
+                                }
+                            });
+                            break;
+                        }
                     }
                 });
             };
@@ -363,10 +380,12 @@ class Terminal {
             };
             this._nextTickUpdateTtyCWD = false;
             this._nextTickUpdateProcess = false;
+            this._cwdRetries = 0;
             this._tick = setInterval(() => {
                 if (this._nextTickUpdateTtyCWD && this._disableCWDtracking === false) {
                     this._nextTickUpdateTtyCWD = false;
                     this._getTtyCWD(this.tty).then(cwd => {
+                        this._cwdRetries = 0;
                         if (this.tty._cwd === cwd) return;
                         this.tty._cwd = cwd;
                         if (this.renderer) {
@@ -374,6 +393,20 @@ class Terminal {
                         }
                     }).catch(e => {
                         if (!this._closed) {
+                            // On Windows the prompt file may not exist during
+                            // the first tick; retry instead of disabling
+                            // tracking forever and detaching the file browser.
+                            if (process.platform === "win32") {
+                                // Poll until the wrapped PowerShell prompt has
+                                // written its first CWD file; do not detach.
+                                this._cwdRetries++;
+                                if (this._cwdRetries < 250) {
+                                    this._nextTickUpdateTtyCWD = true;
+                                } else if (this._cwdRetries === 250) {
+                                    console.log("PowerShell CWD file unavailable; keeping settings CWD");
+                                }
+                                return;
+                            }
                             console.log("Error while tracking TTY working directory: ", e);
                             this._disableCWDtracking = true;
                             try {
@@ -406,12 +439,21 @@ class Terminal {
                 }
             }, 1000);
 
+            this._cwdToken = "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+            this._cwdFile = require("path").join(
+                process.env.TEMP || process.env.TMP || require("os").tmpdir(),
+                "legion-cwd-" + this._cwdToken + ".txt"
+            );
+            let spawnEnv = Object.assign({}, opts.env || process.env, {
+                LEGION_CWD_FILE: this._cwdFile
+            });
+
             this.tty = this.Pty.spawn(opts.shell || "bash", (opts.params.length > 0 ? opts.params : (process.platform === "win32" ? [] : ["--login"])), {
-                name: opts.env.TERM || "xterm-256color",
+                name: spawnEnv.TERM || "xterm-256color",
                 cols: 80,
                 rows: 24,
                 cwd: opts.cwd || process.env.PWD,
-                env: opts.env || process.env
+                env: spawnEnv
             });
 
             this.tty.onExit((code, signal) => {
@@ -434,6 +476,10 @@ class Terminal {
                 switch(args[0]) {
                     case "Renderer startup":
                         this.renderer = e.sender;
+                        // Ask the Windows prompt bridge for its CWD immediately;
+                        // the PowerShell startup output may predate the socket.
+                        this._nextTickUpdateTtyCWD = true;
+                        this._nextTickUpdateProcess = true;
                         if (!this._disableCWDtracking && this.tty._cwd) {
                             this.renderer.send("terminal_channel-"+this.port, "New cwd", this.tty._cwd);
                         }

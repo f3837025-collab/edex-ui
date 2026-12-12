@@ -747,3 +747,23 @@ div#mod_globe.offline div#mod_globe_canvas {
         display: none;
     }
 }
+
+/* Fallback shown when CesiumJS or WebGL cannot initialize: the rest of the
+   desktop must stay usable instead of aborting the renderer startup. */
+div.mod_globe_fatal {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8vh;
+    padding: 2vh;
+    box-sizing: border-box;
+    text-align: center;
+    font-family: "United Sans", "Fira Mono", monospace;
+    color: rgb(var(--color_r), var(--color_g), var(--color_b));
+    background: rgba(4, 6, 7, 0.92);
+}
+div.mod_globe_fatal b { font-size: 1.15vh; letter-spacing: 0.08vh; }
+div.mod_globe_fatal span { font-size: 0.95vh; line-height: 1.5; opacity: 0.72; max-width: 30vw; }

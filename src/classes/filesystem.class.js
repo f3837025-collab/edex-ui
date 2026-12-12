@@ -93,12 +93,20 @@ class FilesystemDisplay {
         };
 
         this.followTab = () => {
-            // Don't follow tabs when running in detached mode, see #432
-            if (this._noTracking) return false;
-
             let num = window.currentTerm;
+            if (!window.term[num]) return false;
+
+            // A tab switch is a fresh attempt to attach to that shell.
+            this.cwd_path = null;
 
             window.term[num].oncwdchange = cwd => {
+                // A real CWD means the shell is trackable again: clear the
+                // detached state that was left by an earlier fallback.
+                if (cwd && !cwd.startsWith("FALLBACK |-- ") && this._noTracking) {
+                    this._noTracking = false;
+                    const label = document.querySelector("section#filesystem > h3.title > p:first-of-type");
+                    if (label) label.innerText = "FILESYSTEM";
+                }
                 // See #501
                 if (this._noTracking) return false;
 
@@ -116,8 +124,14 @@ class FilesystemDisplay {
                     }
                 }
             };
+
+            // focusShellTab() calls resendCWD() before switching the callback
+            // to the new tab, so replay the already-known CWD for this shell.
+            const current = window.term[num];
+            if (current && current.cwd) {
+                window.term[num].oncwdchange(current.cwd);
+            }
         };
-        this.followTab();
 
         this.watchFS = dir => {
             if (this._fsWatcher) {
@@ -129,6 +143,8 @@ class FilesystemDisplay {
                 }
             });
         };
+
+        this.followTab();
 
         this.toggleHidedotfiles = () => {
             if (window.settings.hideDotfiles) {
