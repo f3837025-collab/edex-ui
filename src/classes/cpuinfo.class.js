@@ -231,6 +231,9 @@ class Cpuinfo {
         }).then(data => {
             this._cpuFallbackPromise = null;
             return data;
+        }, () => {
+            this._cpuFallbackPromise = null;
+            return null;
         });
         return this._cpuFallbackPromise;
     }
@@ -274,7 +277,7 @@ class Cpuinfo {
 
         this._cpuFallback().then(info => {
             this._applyFallback(info);
-        });
+        }).catch(() => {});
     }
 
     updateCPUspeed() {
